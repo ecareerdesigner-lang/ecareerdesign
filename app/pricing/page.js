@@ -156,7 +156,7 @@ function PlansAtAGlance() {
         <li>Mock interviews: adaptive, by voice, with AI scoring</li>
         <li>Interview Prep reports</li>
         <li>Performance Review Writer for federal reviews, with AI enhancement</li>
-        <li>Apply Assistant Chrome extension (in development)</li>
+        <li>Apply Assistant Chrome extension: find roles, tailored resume and cover letter, form filling</li>
       </ul>
     </section>
   );
@@ -283,7 +283,8 @@ function OldPricingPage() {
               </Feature>
               {process.env.NEXT_PUBLIC_EXTENSION_URL && (
                 <Feature dark title="Apply Assistant (Chrome extension)">
-                  Find roles that fit your resume, get a tailored resume and cover letter for each, and have application forms filled in. You review and approve every send.
+                  Find roles that fit your resume, get a tailored resume and cover letter for each, and have application forms filled in. You review and approve every send.{" "}
+                  <a href={process.env.NEXT_PUBLIC_EXTENSION_URL} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}>Add to Chrome</a>
                 </Feature>
               )}
             </div>
@@ -423,7 +424,8 @@ function NewPricing() {
               </Feature>
               {process.env.NEXT_PUBLIC_EXTENSION_URL && (
                 <Feature dark title="Apply Assistant (Chrome extension)">
-                  Find roles that fit your resume, get a tailored resume and cover letter for each, and have application forms filled in. You review and approve every send.
+                  Find roles that fit your resume, get a tailored resume and cover letter for each, and have application forms filled in. You review and approve every send.{" "}
+                  <a href={process.env.NEXT_PUBLIC_EXTENSION_URL} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}>Add to Chrome</a>
                 </Feature>
               )}
             </div>

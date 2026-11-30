@@ -172,6 +172,7 @@ export default function NewLanding({
   onLogin,
   onLogout,
   onManageSubscription,
+  onDashboard,
   onScan,
   onBuilder,
   onJobSearch,
@@ -198,6 +199,7 @@ export default function NewLanding({
             <a className="nl-navlink nl-navhide" href="#faq">FAQ</a>
             {authChecked && (currentUser ? (
               <>
+                <button type="button" className="nl-navlink" onClick={onDashboard}>Dashboard</button>
                 {isPremium && (
                   <button type="button" className="nl-navlink nl-navhide" onClick={onManageSubscription}>Manage subscription</button>
                 )}
@@ -553,7 +555,7 @@ export default function NewLanding({
                 <span className="sub">About 5x less than Jobscan Premium ($49.95/mo, checked Sept 24, 2026). <Link href="/jobscan-alternative" style={{ color: "#FFB07A" }}>See the comparison</Link></span>
               </div>
               <ul className="nl-chk">
-                <li>Everything in Free</li><li>Career Dashboard &amp; weekly goals</li><li>Voice Interview Coach</li><li>Resume Match Scoring</li><li>Performance Review Writer</li>
+                <li>Everything in Free</li><li>Career Dashboard &amp; weekly goals</li><li>Voice Interview Coach</li><li>Resume Match Scoring</li><li>Performance Review Writer</li><li>Apply Assistant Chrome extension</li>
               </ul>
               <button type="button" className="nl-btn nl-btn-or" onClick={onPremiumCta}>{hasPremium ? "Go to dashboard" : "Subscribe - $9.99/mo"}</button>
               {!hasPremium && SITE_PROOF.guaranteeDays && (
@@ -567,7 +569,7 @@ export default function NewLanding({
                 <span className="sub">Full Premium for 30 days. Nothing to cancel.</span>
               </div>
               <ul className="nl-chk">
-                <li>Everything in Free</li><li>Career Dashboard &amp; daily job matches</li><li>Voice Interview Coach</li><li>Resume Match Scoring</li><li>Performance Review Writer</li>
+                <li>Everything in Free</li><li>Career Dashboard &amp; daily job matches</li><li>Voice Interview Coach</li><li>Resume Match Scoring</li><li>Performance Review Writer</li><li>Apply Assistant Chrome extension</li>
               </ul>
               <button type="button" className="nl-btn nl-btn-gh" onClick={onPricing}>Get the 30-Day Pass</button>
             </div>
