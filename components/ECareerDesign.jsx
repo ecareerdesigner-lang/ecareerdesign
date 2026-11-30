@@ -3892,6 +3892,7 @@ async function runJobCardMatch(job, key) {
         currentUser={currentUser}
         isPremium={isPremium}
         onLogin={() => setView("auth")}
+        onDashboard={() => { setView("dashboard"); window.scrollTo(0, 0); }}
         onLogout={async () => { await supabase.auth.signOut(); }}
         onManageSubscription={async () => {
           try {
@@ -4053,6 +4054,9 @@ async function runJobCardMatch(job, key) {
              {authChecked && (
               currentUser ? (
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <Button variant="ghost" onClick={() => { setView("dashboard"); window.scrollTo(0, 0); }}>
+                    Dashboard
+                  </Button>
                   {isPremium && (
                     <Button
                       variant="ghost"
