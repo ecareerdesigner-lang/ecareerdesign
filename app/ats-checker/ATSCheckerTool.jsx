@@ -192,6 +192,10 @@ export default function ATSCheckerTool() {
     setError("");
   }
 
+  function trackFixClick() {
+    trackEvent("fix_clicked", { tool: "ats_checker", overall_score: result?.overallScore });
+  }
+
   if (newLook) {
     return (
       <NewATSCheckerView
@@ -199,6 +203,7 @@ export default function ATSCheckerTool() {
         email={email} setEmail={setEmail} unlocked={unlocked}
         emailSending={emailSending} emailError={emailError}
         runCheck={runCheck} unlockResults={unlockResults} startOver={startOver}
+        trackFixClick={trackFixClick}
       />
     );
   }
@@ -245,6 +250,7 @@ export default function ATSCheckerTool() {
             <div style={styles.scoreHero}>
               <p style={styles.scoreLabel}>Overall Score</p>
               <p style={styles.scoreNum}>{result.overallScore}<span style={styles.scoreOf}>/100</span></p>
+              <a href="/?tool=resume" onClick={trackFixClick} style={styles.button}>Fix these free &rarr;</a>
             </div>
 
             <div style={styles.metricsGrid}>

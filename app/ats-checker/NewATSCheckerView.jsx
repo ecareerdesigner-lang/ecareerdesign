@@ -15,7 +15,7 @@ export const ATS_FAQ = [
 // and arrive here as props, so this view cannot change how anything works.
 export default function NewATSCheckerView({
   file, setFile, loading, error, result, email, setEmail, unlocked, emailSending, emailError,
-  runCheck, unlockResults, startOver,
+  runCheck, unlockResults, startOver, trackFixClick,
 }) {
   useEffect(() => {
     const el = document.getElementById("check");
@@ -88,6 +88,8 @@ export default function NewATSCheckerView({
                   </div>
                 </div>
               </div>
+
+              <a href="/?tool=resume" className="np-btn np-btn-or" onClick={trackFixClick} style={{ marginTop: 20 }}>Fix these free &rarr;</a>
 
               <div className="np-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", marginTop: 20 }}>
                 {[["ATS Score", result.atsScore], ["Keyword Score", result.keywordScore], ["Formatting Score", result.formattingScore]].map(([l, v]) => (
