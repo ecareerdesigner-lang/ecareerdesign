@@ -6,6 +6,9 @@ export const runtime = "nodejs";
 const MAX_OCR_PAGES = 5;
 
 async function extractPdfText(buffer) {
+  // Load the worker explicitly so the production bundle includes it. Without this, pdfjs looks for
+  // pdf.worker.mjs next to the built chunk, does not find it, and every text PDF fails.
+  await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
   const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
   let text = "";
