@@ -2076,6 +2076,7 @@ async function handleAuthSubmit() {
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || "Could not send that.");
       setResumeScoreEmailStatus("sent");
+      trackEvent("email_captured", { tool: "resume_score" });
     } catch (e) {
       console.error("sendResumeScoreEmail failed:", e);
       setResumeScoreEmailStatus("error");
