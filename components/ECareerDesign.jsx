@@ -1,4 +1,6 @@
 "use client";
+import { useScanImport } from "./useScanImport";
+import { clearHandoff, readHandoff, startHandoff, writeHandoff } from "../lib/scanHandoff";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import NewLanding from "./landing/NewLanding";
@@ -1840,6 +1842,7 @@ useEffect(() => {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setCurrentUser(session?.user || null);
       if (_event === "SIGNED_OUT") {
+        clearHandoff();
         setIsPremium(false);
         setView("landing");
       }
@@ -1925,6 +1928,8 @@ async function handleAuthSubmit() {
   }
   async function signInWithGoogle() {
     setAuthError("");
+    const handoff = readHandoff();
+    if (handoff) writeHandoff({ ...handoff, resumeAfterAuth: true });
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -1983,6 +1988,7 @@ async function handleAuthSubmit() {
         }
       }
 
+      scannedText.current = resumeText;
       let parsed;
       let lastParseErr;
       const MAX_SCORE_ATTEMPTS = 3;
@@ -2191,6 +2197,8 @@ const [jobMatchResults, setJobMatchResults] = useState({});
 
   const [profileSaved, setProfileSaved] = useState(false);
   const profileLoadedFor = useRef(null);
+  const [profileLoadTick, setProfileLoadTick] = useState(0);
+  const scannedText = useRef("");
   const [recentProjects, setRecentProjects] = useState([]);
 
   const [budgets, setBudgets] = useState({});
@@ -2252,7 +2260,7 @@ useEffect(() => {
       } catch (e) {
         console.error("Cloud load error", e);
       }
-     if (loadedFromCloud) return;
+     if (loadedFromCloud) { setProfileLoadTick((t) => t + 1); return; }
       if (isLoggedIn) {
         setWorkExperience([]);
         setEducation([]);
@@ -2272,6 +2280,7 @@ useEffect(() => {
         setClCompanyZip("");
         setClJobTitle("");
         setClHiringManager("");
+        setProfileLoadTick((t) => t + 1);
         return;
       }
       try {
@@ -2303,6 +2312,7 @@ useEffect(() => {
       } catch (e) {
         // no saved profile yet
       }
+      setProfileLoadTick((t) => t + 1);
     }
     loadProfile();
   }, [currentUser]);
@@ -2326,6 +2336,26 @@ useEffect(() => {
     }
   }, []);
 
+  const scanImport = useScanImport({
+    profileLoadTick, contactInfo, workExperience, education, additionalContext,
+    setContactInfo, setWorkExperience, setEducation, setAdditionalContext,
+    callClaude, parseJson: parseJsonObject, newId, trackEvent,
+  });
+
+  useEffect(() => {
+    const handoff = readHandoff();
+    if (!handoff) return;
+    // Coming back from Google sign-in: reopen the builder where they were.
+    if (handoff.resumeAfterAuth) {
+      writeHandoff({ ...handoff, resumeAfterAuth: false });
+      setMode("resume");
+      setStep(1);
+      setView("wizard");
+    }
+    scanImport.begin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 const saveProfile = useCallback(async () => {
     const profileData = {
       workExperience, education, languages, trainingEntries, trainingPasteText, additionalContext, contactInfo, resumePhoto,
@@ -2340,11 +2370,13 @@ const saveProfile = useCallback(async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from("resume_profiles").upsert({
+        const { error } = await supabase.from("resume_profiles").upsert({
           user_id: user.id,
           profile_data: profileData,
           updated_at: new Date().toISOString(),
         }, { onConflict: "user_id" });
+        // Safely on their account now, so the temporary copy of the scan can go.
+        if (!error) clearHandoff();
       }
     } catch (e) {
       console.error("Cloud save error", e);
@@ -4683,7 +4715,7 @@ async function runJobCardMatch(job, key) {
                   </div>
                 )}
 
-                <Button variant="primary" onClick={() => { trackEvent("builder_entered", { source: "resume_score", mode: "resume" }); setMode("resume"); setStep(1); setView("wizard"); }} style={{ width: "100%", justifyContent: "center" }}>
+                <Button variant="primary" onClick={() => { trackEvent("builder_entered", { source: "resume_score", mode: "resume" }); startHandoff(scannedText.current); scanImport.reset(); scanImport.begin(); setMode("resume"); setStep(1); setView("wizard"); }} style={{ width: "100%", justifyContent: "center" }}>
                   Fix These Issues With Resume Builder
                 </Button>
 
@@ -5163,6 +5195,19 @@ async function runJobCardMatch(job, key) {
                 Generate questions for a job first, then come back here to start a full mock interview.
               </p>
             </Card>
+          )}
+        </div>
+      )}
+      {step === 1 && mode === "resume" && scanImport.status !== "idle" && (
+        <div role="status" style={{ background: TOKENS.accentSoft, border: `1px solid ${TOKENS.accent}`, borderRadius: 10, padding: "12px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.5, color: TOKENS.ink }}>
+          {scanImport.status === "reading" && "Reading your resume and filling in the form..."}
+          {scanImport.status === "filled" && "We filled this in from the resume you scanned. Check every field before you generate."}
+          {scanImport.status === "error" && "We couldn't fill the form from your resume. You can type your details in below."}
+          {scanImport.status === "conflict" && (
+            <>
+              <p style={{ margin: "0 0 8px" }}>You already have details saved here.</p>
+              <Button variant="secondary" onClick={scanImport.replace}>Replace them with my scanned resume</Button>
+            </>
           )}
         </div>
       )}
