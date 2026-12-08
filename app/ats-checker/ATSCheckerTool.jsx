@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { startHandoff } from "../../lib/scanHandoff";
 import { readResumeFile } from "../../lib/readResumeFile";
 import { usePublicRedesign } from "../../components/public/usePublicRedesign";
 import NewATSCheckerView from "./NewATSCheckerView";
@@ -125,6 +126,7 @@ async function callClaudeForJson(prompt, maxTokens = 1200, attempts = 3) {
 
 export default function ATSCheckerTool() {
   const newLook = usePublicRedesign();
+  const scannedText = useRef("");
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -143,6 +145,7 @@ export default function ATSCheckerTool() {
     trackEvent("assessment_started", { tool: "ats_checker" });
     try {
       const resumeText = await readResumeFile(file);
+      scannedText.current = resumeText;
       const parsed = await callClaudeForJson(resumeScorePrompt(resumeText), 1200);
       setResult(parsed);
       trackEvent("assessment_completed", { tool: "ats_checker", overall_score: parsed.overallScore });
@@ -193,6 +196,7 @@ export default function ATSCheckerTool() {
   }
 
   function trackFixClick() {
+    startHandoff(scannedText.current);
     trackEvent("fix_clicked", { tool: "ats_checker", overall_score: result?.overallScore });
   }
 
