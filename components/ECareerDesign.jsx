@@ -1801,6 +1801,13 @@ const [resumeScoreFile, setResumeScoreFile] = useState(null);
       setStep(0);
       setView("wizard");
     }
+    // "Fix these free" on /ats-checker opens the resume builder at the Background step.
+    if (params.get("tool") === "resume") {
+      trackEvent("builder_entered", { source: "ats_checker", mode: "resume" });
+      setMode("resume");
+      setStep(1);
+      setView("wizard");
+    }
   }, []);
 
   function requireLogin() {
