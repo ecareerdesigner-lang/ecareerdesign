@@ -29,36 +29,33 @@ ${MAILING_ADDRESS}`;
 
 function day2Email() {
   return {
-    subject: "Here's what eCareerDesign Premium actually does",
-    text: `You already saw your score. Here's what happens if you keep going.
+    subject: "Fix your resume's top issue, free",
+    text: `You checked your resume. Now fix the biggest problem it showed you.
 
-Premium unlocks:
+1. Open the free resume checker and upload your resume again.
+2. Tap "Fix these free". The builder fills in your details from your resume.
+3. Check every field, fix the weak spots, and generate your new resume.
 
-- Career Dashboard - track every application and its status in one place
-- Interview Coach - practice live mock interviews with AI feedback on your actual answers
-- Resume Match Scoring - check your resume against any job posting, not just one
-- Performance Review Writer - polished mid-year, end-of-year, or end-of-position reviews
+Start here: ${SITE_URL}/ats-checker?utm_source=email&utm_medium=nurture&utm_campaign=day2
 
-It's $9.99/month, no long-term contract. Prefer not to subscribe? A one-time 30-day pass is $15.99. Most people use it to stop guessing whether an application is worth sending before they send it.
+A free account includes 2 resume generations.
 
-See the plans: https://www.ecareerdesign.net/pricing?utm_source=email&utm_medium=nurture&utm_campaign=day2
-
-- eCareerDesign`,
+- eCareer Design`,
   };
 }
 
 function day5Email() {
   return {
-    subject: "Still thinking it over?",
-    text: `No pressure - just a nudge.
+    subject: "Applying to more than one job?",
+    text: `Each job posting asks for something a little different, so one resume rarely fits them all.
 
-If checking your score answered one question, it probably raised another: what do I actually change? That's the part eCareerDesign Premium is built for - matching your resume to a specific job, practicing the interview that follows, and tracking the whole search in one place instead of scattered tabs and guesswork.
+The 30-day pass is $15.99, one time, with no auto-renew. It removes the free limits on resumes, cover letters, and job tailoring, and includes the Premium features such as Interview Coach.
 
-$9.99/month, cancel anytime. Or skip the subscription: a one-time 30-day pass is $15.99.
+Prefer monthly? Premium is $9.99/month, cancel anytime.
 
-Pick up where you left off: https://www.ecareerdesign.net/pricing?utm_source=email&utm_medium=nurture&utm_campaign=day5
+See the plans: ${SITE_URL}/pricing?utm_source=email&utm_medium=nurture&utm_campaign=day5
 
-- eCareerDesign`,
+- eCareer Design`,
   };
 }
 
