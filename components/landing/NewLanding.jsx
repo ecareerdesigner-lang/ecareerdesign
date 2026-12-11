@@ -7,6 +7,7 @@ import { LANDING_CSS } from "./landingStyles";
 import PremiumDemos from "./PremiumDemos";
 import { FAQS } from "./faqData";
 import { SITE_PROOF } from "../../lib/siteProof";
+import { FOOTER_DISCLAIMER } from "../../lib/independence";
 
 // Same families, weights and styles as app/layout.js, so Next reuses the font files that
 // are already loaded instead of adding new ones. `variable` just exposes them to landing.css.
@@ -690,6 +691,7 @@ export default function NewLanding({
             <a href="https://www.youtube.com/@eCareerdesign">YouTube</a>
           </div>
           <span style={{ fontSize: 14 }}>eCareer Design AI Resume Studio · Resumes, STAR responses and interview prep for every kind of career.</span>
+          <span style={{ fontSize: 14 }}>{FOOTER_DISCLAIMER}</span>
         </div>
       </footer>
     </div>

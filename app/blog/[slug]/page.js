@@ -4,31 +4,42 @@ import { marked } from "marked";
 import { supabase } from "../../../lib/supabase";
 import { SITE_URL, fitDescription, fitTitle, pageMeta } from "../../../lib/seo";
 import { getDefaultAuthor } from "../../../lib/authors";
+import { FOOTER_DISCLAIMER, insertPageDisclaimer } from "../../../lib/independence";
+import { localPostBySlug, mergeLocalPosts } from "../../../lib/localBlogPosts";
 import { NEW_PAGES, PublicShell, PageHero, Page } from "../../../components/public/Blocks";
+
+// Approved title and description for the lead page. The H1 stays post.title,
+// which is also the Open Graph and Twitter title.
+const LEAD_SLUG = "eligible-but-not-referred-federal-jobs";
+const LEAD_TITLE = "Eligible but Not Referred on USAJOBS? What It Means + Fixes";
+const LEAD_DESCRIPTION =
+  "Eligible but not referred on USAJOBS: what the status means, common reasons it happens, and how to strengthen your federal resume. Independent guide.";
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }) {
-  const { data: post } = await supabase
+  const { data } = await supabase
     .from("blog_posts")
     .select("title, meta_title, meta_description, content")
     .eq("slug", params.slug)
     .eq("published", true)
     .maybeSingle();
+  const post = data || localPostBySlug(params.slug);
 
   if (!post) {
     return { title: "Post Not Found | eCareer Design" };
   }
 
+  const isLead = params.slug === LEAD_SLUG;
   return pageMeta({
     // 30-60 characters: the stored SEO title when it fits, otherwise the post
     // title, otherwise shortened (and logged) rather than cut silently.
-    title: fitTitle(post.meta_title, post.title),
+    title: isLead ? LEAD_TITLE : fitTitle(post.meta_title, post.title),
     // Share cards use the post's own title, not the (often longer) SEO title.
     ogTitle: post.title,
     // 110-160 characters: the stored description when it fits, otherwise built
     // from the article's opening paragraph.
-    description: fitDescription(post.meta_description, post.content),
+    description: isLead ? LEAD_DESCRIPTION : fitDescription(post.meta_description, post.content),
     path: `/blog/${params.slug}`,
     ogType: "article",
   });
@@ -141,12 +152,13 @@ function extractFaqPairs(rawContent) {
 }
 
 export default async function BlogPost({ params }) {
-  const { data: post } = await supabase
+  const { data } = await supabase
     .from("blog_posts")
     .select("title, content, published_at, updated_at")
     .eq("slug", params.slug)
     .eq("published", true)
     .maybeSingle();
+  const post = data || localPostBySlug(params.slug);
 
   if (!post) {
     notFound();
@@ -156,14 +168,17 @@ export default async function BlogPost({ params }) {
   // content happens to use a top-level "#" heading too, downgrade it to an
   // <h2> so every page has exactly one H1, never zero and never multiple.
   const rawHtml = marked.parse(post.content || "");
-  const html = rawHtml.replace(/<h1(\s|>)/gi, "<h2$1").replace(/<\/h1>/gi, "</h2>");
+  const html = insertPageDisclaimer(
+    rawHtml.replace(/<h1(\s|>)/gi, "<h2$1").replace(/<\/h1>/gi, "</h2>"),
+    params.slug
+  );
 
   const { data: allPosts } = await supabase
     .from("blog_posts")
     .select("slug, title, published_at")
     .eq("published", true)
     .order("published_at", { ascending: false });
-  const related = pickRelated(params.slug, allPosts || []);
+  const related = pickRelated(params.slug, mergeLocalPosts(allPosts));
   const author = getDefaultAuthor();
   const postUrl = `${SITE_URL}/blog/${params.slug}`;
 
@@ -311,6 +326,7 @@ export default async function BlogPost({ params }) {
         .blog-content hr { border: none; border-top: 1px solid #D7DBD6; margin: 32px 0; }
         .blog-content a { color: #F2660A; }
       `}</style>
+      <p style={{ marginTop: 48, fontSize: 13, color: "#5B665F", textAlign: "center" }}>{FOOTER_DISCLAIMER}</p>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import PremiumDemos from "../../components/landing/PremiumDemos";
 import { SITE_PROOF } from "../../lib/siteProof";
 import { productJsonLd } from "../../lib/structuredData";
 import { NEW_PAGES, PublicShell, PageHero, CtaBand } from "../../components/public/Blocks";
+import { FOOTER_DISCLAIMER } from "../../lib/independence";
 
 export const metadata = pageMeta({
   title: "Pricing: Free & Premium Plans - eCareer Design",
@@ -352,6 +353,7 @@ function OldPricingPage() {
           {" · "}
           <Link href="/terms" style={{ color: TOKENS.inkSoft }}>Terms of Use</Link>
         </p>
+        <p style={{ fontSize: 13, color: TOKENS.inkSoft, margin: "8px 0 0" }}>{FOOTER_DISCLAIMER}</p>
       </footer>
     </div>
   );

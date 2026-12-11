@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { mergeLocalPosts } from "../../lib/localBlogPosts";
+import { FOOTER_DISCLAIMER } from "../../lib/independence";
 
 import { pageMeta } from "../../lib/seo";
 import { NEW_PAGES, PublicShell, PageHero, Page } from "../../components/public/Blocks";
@@ -21,8 +23,9 @@ export default async function BlogIndex() {
     .eq("published", true)
     .order("published_at", { ascending: false });
 
-  const featured = (posts || []).find((post) => post.slug === FEATURED_SLUG);
-  const rest = (posts || []).filter((post) => post.slug !== FEATURED_SLUG);
+  const all = mergeLocalPosts(posts);
+  const featured = all.find((post) => post.slug === FEATURED_SLUG);
+  const rest = all.filter((post) => post.slug !== FEATURED_SLUG);
 
   if (NEW_PAGES) {
     return (
@@ -44,7 +47,7 @@ export default async function BlogIndex() {
                 <p>{featured.meta_description}</p>
               </Link>
             )}
-            {(!posts || posts.length === 0) && <p style={{ color: "#3C5069" }}>No posts yet — check back soon.</p>}
+            {all.length === 0 && <p style={{ color: "#3C5069" }}>No posts yet — check back soon.</p>}
             {rest.map((post) => (
               <Link key={post.slug} href={`/blog/${post.slug}`} className="np-post">
                 <h2>{post.title}</h2>
@@ -100,7 +103,7 @@ export default async function BlogIndex() {
         </Link>
       )}
 
-      {(!posts || posts.length === 0) && (
+      {all.length === 0 && (
         <p style={{ color: "#3C5069" }}>No posts yet — check back soon.</p>
       )}
 
@@ -118,6 +121,7 @@ export default async function BlogIndex() {
           </p>
         </Link>
       ))}
+      <p style={{ marginTop: 48, fontSize: 13, color: "#5B665F", textAlign: "center" }}>{FOOTER_DISCLAIMER}</p>
     </div>
   );
 }
