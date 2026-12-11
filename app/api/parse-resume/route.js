@@ -10,6 +10,12 @@ async function extractPdfText(buffer) {
   // pdf.worker.mjs next to the built chunk, does not find it, and every text PDF fails.
   await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
   const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  // In the bundled serverless build, pdfjs's "fake worker" tries to import
+  // ./pdf.worker.mjs relative to the webpack chunk, which doesn't exist there.
+  // Loading the worker module in-process registers globalThis.pdfjsWorker, which
+  // pdfjs checks first, so it never needs to resolve the worker file path.
+  const pdfjsWorker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
+  globalThis.pdfjsWorker ??= pdfjsWorker;
   const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
   let text = "";
   for (let i = 1; i <= doc.numPages; i++) {
