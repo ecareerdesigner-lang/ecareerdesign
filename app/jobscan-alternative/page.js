@@ -2,6 +2,7 @@ import Link from "next/link";
 import { pageMeta } from "../../lib/seo";
 import { NEW_PAGES } from "../../components/public/Blocks";
 import CompareView from "../../components/public/CompareView";
+import { FOOTER_DISCLAIMER } from "../../lib/independence";
 
 export const metadata = pageMeta({
   title: "Jobscan Alternative: eCareer Design - $9.99/mo vs $49.95/mo",
@@ -219,6 +220,7 @@ export default function JobscanAlternativePage() {
           {" · "}
           <Link href="/terms" style={{ color: TOKENS.inkSoft }}>Terms of Use</Link>
         </p>
+        <p style={{ fontSize: 13, color: TOKENS.inkSoft, margin: "8px 0 0" }}>{FOOTER_DISCLAIMER}</p>
       </footer>
     </div>
   );

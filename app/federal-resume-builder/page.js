@@ -1,4 +1,5 @@
 import { pageMeta } from "../../lib/seo";
+import { FOOTER_DISCLAIMER, PAGE_DISCLAIMER } from "../../lib/independence";
 import { NEW_PAGES, PageHero, Page, CtaBand, PublicShell } from "../../components/public/Blocks";
 import { landStyles } from "../../components/public/landStyles";
 
@@ -122,6 +123,7 @@ function NewPage() {
   return (
     <PublicShell>
       <PageHero back={["/", "Back to eCareer Design"]} eyebrow={<>Federal &amp; USAJOBS Resumes</>} title={<>Stop Getting Marked &ldquo;Eligible But Not Referred&rdquo;</>} lead={<>Federal resumes aren&rsquo;t scored like private-sector resumes. eCareer Design checks your resume against the exact qualification language in the job announcement &mdash; the same thing USAJOBS reviewers score against &mdash; before you submit, not after you get the notice.</>} img="/landing/stones.jpg">
+        <p className="np-small">{PAGE_DISCLAIMER}</p>
         <div className="np-ph-actions">
           <a href="/resume-job-match" className="np-btn np-btn-or">Check My Resume Against This Announcement</a>
         </div>
@@ -150,6 +152,7 @@ export default function FederalResumeBuilderPage() {
         exact qualification language in the job announcement &mdash; the same thing USAJOBS reviewers score against
         &mdash; before you submit, not after you get the notice.
       </p>
+      <p style={{ fontSize: 15, color: TOKENS.inkSoft, maxWidth: 660, margin: "0 0 28px" }}>{PAGE_DISCLAIMER}</p>
       <div style={styles.ctaRow}>
         <a href="/resume-job-match" style={styles.button}>Check My Resume Against This Announcement</a>
       </div>
@@ -219,6 +222,7 @@ export default function FederalResumeBuilderPage() {
           Why You Keep Getting &ldquo;Eligible But Not Referred&rdquo; for Federal Jobs
         </a>.
       </p>
+      <p style={{ marginTop: 48, fontSize: 13, color: "#5B665F", textAlign: "center" }}>{FOOTER_DISCLAIMER}</p>
     </div>
   );
 }

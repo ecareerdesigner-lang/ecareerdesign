@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
+import { mergeLocalPosts } from "../../../lib/localBlogPosts";
+import { FOOTER_DISCLAIMER } from "../../../lib/independence";
 import { AUTHORS, getAuthor } from "../../../lib/authors";
 import { SITE_URL, pageMeta } from "../../../lib/seo";
 import { NEW_PAGES, PublicShell, PageHero, Page } from "../../../components/public/Blocks";
@@ -32,6 +34,7 @@ export default async function AuthorPage({ params }) {
     .select("slug, title, published_at")
     .eq("published", true)
     .order("published_at", { ascending: false });
+  const allPosts = mergeLocalPosts(posts);
 
   const personSchema = {
     "@context": "https://schema.org",
@@ -68,7 +71,7 @@ export default async function AuthorPage({ params }) {
             )}
             <h2 className="np-h3">Articles</h2>
             <ul className="np-list">
-              {(posts || []).map((p) => (
+              {allPosts.map((p) => (
                 <li key={p.slug}><Link href={`/blog/${p.slug}`} className="np-lnk">{p.title}</Link></li>
               ))}
             </ul>
@@ -109,10 +112,11 @@ export default async function AuthorPage({ params }) {
       )}
       <h2 style={{ fontFamily: "Fraunces, serif", fontSize: 22, marginTop: 32 }}>Articles</h2>
       <ul style={{ lineHeight: 1.8 }}>
-        {(posts || []).map((p) => (
+        {allPosts.map((p) => (
           <li key={p.slug}><Link href={`/blog/${p.slug}`} style={{ color: "#16283D" }}>{p.title}</Link></li>
         ))}
       </ul>
+      <p style={{ marginTop: 48, fontSize: 13, color: "#5B665F", textAlign: "center" }}>{FOOTER_DISCLAIMER}</p>
     </div>
   );
 }

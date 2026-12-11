@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { Fraunces, Inter } from "next/font/google";
 import { PUBLIC_CSS, PAGES_CSS } from "./publicStyles";
+import { FOOTER_DISCLAIMER } from "../../lib/independence";
 
 // Same families, weights and styles as app/layout.js, so Next reuses the font files that are
 // already loaded. `variable` just exposes them to the scoped styles.
@@ -56,6 +57,7 @@ export default function PublicShell({ children }) {
         <a href="/privacy">Privacy Notice</a>
         <a href="/terms">Terms of Use</a>
         <a href="mailto:hello@ecareerdesign.net">Contact Us</a>
+        <span style={{ display: "block", marginTop: 12 }}>{FOOTER_DISCLAIMER}</span>
       </footer>
     </div>
   );

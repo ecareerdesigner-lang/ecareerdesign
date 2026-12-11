@@ -9,6 +9,7 @@ import { usePublicRedesign } from "./public/usePublicRedesign";
 import NewAuthView from "./auth/NewAuthView";
 import ToolsChrome, { TOOLS_FONT_CLASS } from "./tools/ToolsChrome";
 import { supabase } from "../lib/supabase";
+import { FOOTER_DISCLAIMER } from "../lib/independence";
 import ExtensionConnect from "./ExtensionConnect";
 import { hasPremium } from "../lib/premium";
 import {
@@ -6237,6 +6238,8 @@ careerBackground={buildBackground()}
 <a href="https://www.linkedin.com/in/ecareer-design-874062420/" target="_blank" rel="noopener noreferrer" style={{ color: "#9AA3A0", marginRight: 12 }}>LinkedIn</a>
 <a href="https://www.tiktok.com/@ecareerdesign.net" target="_blank" rel="noopener noreferrer" style={{ color: "#9AA3A0", marginRight: 12 }}>TikTok</a>
 <a href="https://www.youtube.com/@eCareerdesign" target="_blank" rel="noopener noreferrer" style={{ color: "#9AA3A0" }}>YouTube</a>
+        <br />
+        {FOOTER_DISCLAIMER}
       </p>
 
       <VirtualAssistant />

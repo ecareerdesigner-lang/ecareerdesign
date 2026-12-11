@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { mergeLocalPosts } from '@/lib/localBlogPosts'
 
 export default async function sitemap() {
   const baseUrl = 'https://www.ecareerdesign.net'
@@ -79,31 +80,31 @@ export default async function sitemap() {
     },
   ]
 
-  // Dynamic blog posts from Supabase
-  let blogPages = []
+  // Dynamic blog posts from Supabase, plus any post shipped in the repo.
+  let dbPosts = []
   try {
     const { data: posts, error } = await supabase
       .from('blog_posts')
       .select('slug, published_at, updated_at, created_at')
       .eq('published', true)
 
-    if (!error && posts) {
-      blogPages = posts.map((post) => ({
-        url: `${baseUrl}/blog/${post.slug}`,
-        lastModified: post.updated_at
-          ? new Date(post.updated_at)
-          : post.published_at
-          ? new Date(post.published_at)
-          : post.created_at
-          ? new Date(post.created_at)
-          : new Date(),
-        changeFrequency: 'monthly',
-        priority: 0.7,
-      }))
-    }
+    if (!error && posts) dbPosts = posts
   } catch (err) {
     console.error('Sitemap: failed to fetch blog posts', err)
   }
+
+  const blogPages = mergeLocalPosts(dbPosts).map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: post.updated_at
+      ? new Date(post.updated_at)
+      : post.published_at
+      ? new Date(post.published_at)
+      : post.created_at
+      ? new Date(post.created_at)
+      : new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }))
 
   return [...staticPages, ...blogPages]
 }

@@ -7,6 +7,7 @@ import {
   ExternalLink, Loader2, X,
 } from "lucide-react";
 import { DASHBOARD_CSS } from "./dashboardStyles";
+import { FOOTER_DISCLAIMER } from "../../lib/independence";
 
 // Same families, weights and styles as app/layout.js, so Next reuses the font files that
 // are already loaded. `variable` just exposes them to the scoped styles.
@@ -342,6 +343,7 @@ export default function NewDashboardView({
         <Link href="/privacy">Privacy Notice</Link>
         <Link href="/terms">Terms of Use</Link>
         <a href="mailto:hello@ecareerdesign.net">Contact Us</a>
+        <span style={{ display: "block", marginTop: 12 }}>{FOOTER_DISCLAIMER}</span>
       </footer>
     </div>
   );
