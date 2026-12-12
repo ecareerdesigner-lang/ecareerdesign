@@ -12,6 +12,7 @@ import { supabase } from "../lib/supabase";
 import { FOOTER_DISCLAIMER } from "../lib/independence";
 import ExtensionConnect from "./ExtensionConnect";
 import { hasPremium } from "../lib/premium";
+import { trackEvent } from "../lib/analytics";
 import {
   Search, FileText, Check, RefreshCw, Copy, Download,
   ChevronRight, ChevronLeft, Sparkles, AlertCircle, Save, Plus, Trash2,
@@ -38,12 +39,6 @@ const TOKENS = {
   shadow: "0 1px 2px rgba(16,24,40,0.04), 0 4px 14px rgba(16,24,40,0.07)",
   shadowHover: "0 2px 4px rgba(16,24,40,0.06), 0 10px 24px rgba(16,24,40,0.12)",
 };
-
-function trackEvent(name, params) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("event", name, params || {});
-  }
-}
 
 async function ocrImagesInBrowser(base64Images) {
   const { createWorker } = await import("tesseract.js");
@@ -1766,12 +1761,23 @@ const [resumeScoreFile, setResumeScoreFile] = useState(null);
   const [newToolsOverride, setNewToolsOverride] = useState(null); // null | true | false
   const publicLookOn = usePublicRedesign();
   const [wantDashboard, setWantDashboard] = useState(false);
+  const [wantAuth, setWantAuth] = useState(null); // null | "login" | "signup"
 
   useEffect(() => {
     if (!wantDashboard || !authChecked) return;
     if (isPremium) setView("dashboard");
     setWantDashboard(false);
   }, [wantDashboard, authChecked, isPremium]);
+
+  // /?view=auth (and /signup, which redirects there). Signed-in visitors stay on the landing page.
+  useEffect(() => {
+    if (!wantAuth || !authChecked) return;
+    if (!currentUser) {
+      setAuthMode(wantAuth);
+      setView("auth");
+    }
+    setWantAuth(null);
+  }, [wantAuth, authChecked, currentUser]);
 
   // Always start the dashboard at the top, even if the page was scrolled down on the previous screen.
   useEffect(() => {
@@ -1798,15 +1804,19 @@ const [resumeScoreFile, setResumeScoreFile] = useState(null);
     // dashboard for a signed-in premium user, once we know who they are. Anyone else gets the
     // normal landing page.
     if (params.get("view") === "dashboard") setWantDashboard(true);
+    // Pricing and comparison pages link here. /signup redirects to mode=signup.
+    if (params.get("view") === "auth") {
+      setWantAuth(params.get("mode") === "signup" ? "signup" : "login");
+    }
     if (params.get("tool") === "coverletter") {
-      trackEvent("builder_entered", { source: "deep_link", mode: "coverletter" });
+      trackEvent("builder_entered", { entry_point: "deep_link", mode: "coverletter" });
       setMode("coverletter");
       setStep(0);
       setView("wizard");
     }
     // "Fix these free" on /ats-checker opens the resume builder at the Background step.
     if (params.get("tool") === "resume") {
-      trackEvent("builder_entered", { source: "ats_checker", mode: "resume" });
+      trackEvent("builder_entered", { entry_point: "ats_checker", mode: "resume" });
       setMode("resume");
       setStep(1);
       setView("wizard");
@@ -3919,8 +3929,8 @@ async function runJobCardMatch(job, key) {
     );
   }
 
-  // Arriving from /?view=dashboard: show a blank page (not the landing page) until we know who the user is.
-  if (wantDashboard) {
+  // Deep links that depend on the session: don't paint the landing page while that check finishes.
+  if (wantDashboard || wantAuth) {
     return <div style={{ minHeight: "100vh", background: TOKENS.paper }} aria-busy="true" />;
   }
 
@@ -3955,7 +3965,7 @@ async function runJobCardMatch(job, key) {
         }}
         onScan={() => setView("resumescore")}
         onBuilder={(m) => {
-          trackEvent("builder_entered", { source: "homepage", mode: m });
+          trackEvent("builder_entered", { entry_point: "homepage", mode: m });
           setMode(m);
           setStep(m === "resume" ? 1 : 0);
           setView("wizard");
@@ -4007,9 +4017,9 @@ async function runJobCardMatch(job, key) {
           newLook
           contactInfo={contactInfo}
           recentProjects={recentProjects}
-          onResumeBuilder={() => { trackEvent("builder_entered", { source: "dashboard", mode: "resume" }); setMode("resume"); setStep(1); setView("wizard"); }}
-          onJobTailoring={() => { trackEvent("builder_entered", { source: "dashboard", mode: "application" }); setMode("application"); setStep(0); setView("wizard"); }}
-          onCoverLetter={() => { trackEvent("builder_entered", { source: "dashboard", mode: "coverletter" }); setMode("coverletter"); setStep(0); setView("wizard"); }}
+          onResumeBuilder={() => { trackEvent("builder_entered", { entry_point: "dashboard", mode: "resume" }); setMode("resume"); setStep(1); setView("wizard"); }}
+          onJobTailoring={() => { trackEvent("builder_entered", { entry_point: "dashboard", mode: "application" }); setMode("application"); setStep(0); setView("wizard"); }}
+          onCoverLetter={() => { trackEvent("builder_entered", { entry_point: "dashboard", mode: "coverletter" }); setMode("coverletter"); setStep(0); setView("wizard"); }}
           onInterviewPrep={() => { setMode("interview"); setStep(0); setView("wizard"); }}
           onInterviewCoach={() => { setMode("coach"); setStep(0); setView("wizard"); }}
           onRemoveProject={removeRecentProject}
@@ -4160,15 +4170,15 @@ async function runJobCardMatch(job, key) {
           </p>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 28 }}>
-            <Card interactive onClick={() => { trackEvent("builder_entered", { source: "homepage", mode: "resume" }); setMode("resume"); setStep(1); setView("wizard"); }}>
+            <Card interactive onClick={() => { trackEvent("builder_entered", { entry_point: "homepage", mode: "resume" }); setMode("resume"); setStep(1); setView("wizard"); }}>
               <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: 20, margin: "0 0 6px" }}>Resume Builder</h3>
               <p style={{ fontSize: 14, color: TOKENS.inkSoft, margin: 0 }}>Build an ATS-friendly resume in minutes.{usage?.unlimited ? "" : " 2 free generations."}</p>
             </Card>
-            <Card interactive onClick={() => { trackEvent("builder_entered", { source: "homepage", mode: "application" }); setMode("application"); setStep(0); setView("wizard"); }}>
+            <Card interactive onClick={() => { trackEvent("builder_entered", { entry_point: "homepage", mode: "application" }); setMode("application"); setStep(0); setView("wizard"); }}>
               <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: 20, margin: "0 0 6px" }}>Job Tailoring</h3>
               <p style={{ fontSize: 14, color: TOKENS.inkSoft, margin: 0 }}>Tailored STAR responses for any posting.{usage?.unlimited ? "" : " 2 free runs."}</p>
             </Card>
-            <Card interactive onClick={() => { trackEvent("builder_entered", { source: "homepage", mode: "coverletter" }); setMode("coverletter"); setStep(0); setView("wizard"); }}>
+            <Card interactive onClick={() => { trackEvent("builder_entered", { entry_point: "homepage", mode: "coverletter" }); setMode("coverletter"); setStep(0); setView("wizard"); }}>
               <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: 20, margin: "0 0 6px" }}>Cover Letter</h3>
               <p style={{ fontSize: 14, color: TOKENS.inkSoft, margin: 0 }}>Generate a matching cover letter.{usage?.unlimited ? "" : " 2 free generations."}</p>
             </Card>
@@ -4717,7 +4727,7 @@ async function runJobCardMatch(job, key) {
                   </div>
                 )}
 
-                <Button variant="primary" onClick={() => { trackEvent("builder_entered", { source: "resume_score", mode: "resume" }); startHandoff(scannedText.current); scanImport.reset(); scanImport.begin(); setMode("resume"); setStep(1); setView("wizard"); }} style={{ width: "100%", justifyContent: "center" }}>
+                <Button variant="primary" onClick={() => { trackEvent("builder_entered", { entry_point: "resume_score", mode: "resume" }); startHandoff(scannedText.current); scanImport.reset(); scanImport.begin(); setMode("resume"); setStep(1); setView("wizard"); }} style={{ width: "100%", justifyContent: "center" }}>
                   Fix These Issues With Resume Builder
                 </Button>
 
@@ -6200,9 +6210,9 @@ async function runJobCardMatch(job, key) {
         <Dashboard
           contactInfo={contactInfo}
           recentProjects={recentProjects}
-          onResumeBuilder={() => { trackEvent("builder_entered", { source: "dashboard", mode: "resume" }); setMode("resume"); setStep(1); setView("wizard"); }}
-          onJobTailoring={() => { trackEvent("builder_entered", { source: "dashboard", mode: "application" }); setMode("application"); setStep(0); setView("wizard"); }}
-          onCoverLetter={() => { trackEvent("builder_entered", { source: "dashboard", mode: "coverletter" }); setMode("coverletter"); setStep(0); setView("wizard"); }}
+          onResumeBuilder={() => { trackEvent("builder_entered", { entry_point: "dashboard", mode: "resume" }); setMode("resume"); setStep(1); setView("wizard"); }}
+          onJobTailoring={() => { trackEvent("builder_entered", { entry_point: "dashboard", mode: "application" }); setMode("application"); setStep(0); setView("wizard"); }}
+          onCoverLetter={() => { trackEvent("builder_entered", { entry_point: "dashboard", mode: "coverletter" }); setMode("coverletter"); setStep(0); setView("wizard"); }}
           onInterviewPrep={() => { setMode("interview"); setStep(0); setView("wizard"); }}
 onInterviewCoach={() => { setMode("coach"); setStep(0); setView("wizard"); }}
           onRemoveProject={removeRecentProject}
