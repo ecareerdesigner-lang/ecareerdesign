@@ -31,7 +31,9 @@ export function PhotoBand({ src, shade, priority, className = "", children }) {
 }
 
 // Page frame for the redesigned public pages: sticky bar, content, footer.
-export default function PublicShell({ children }) {
+// `disclaimer` defaults to the sitewide footer sentence. A page can pass its own
+// sentence; other pages keep the default.
+export default function PublicShell({ children, disclaimer = FOOTER_DISCLAIMER }) {
   return (
     <div className={`np ${display.variable} ${body.variable}`}>
       <style dangerouslySetInnerHTML={{ __html: PUBLIC_CSS + PAGES_CSS }} />
@@ -57,7 +59,7 @@ export default function PublicShell({ children }) {
         <a href="/privacy">Privacy Notice</a>
         <a href="/terms">Terms of Use</a>
         <a href="mailto:hello@ecareerdesign.net">Contact Us</a>
-        <span style={{ display: "block", marginTop: 12 }}>{FOOTER_DISCLAIMER}</span>
+        <span style={{ display: "block", marginTop: 12 }}>{disclaimer}</span>
       </footer>
     </div>
   );
