@@ -134,7 +134,7 @@ export default function NewATSCheckerView({
                       checked={marketingOptIn}
                       onChange={setMarketingOptIn}
                       labelClassName="np-optin"
-                      noteClassName="np-note"
+                      noteClassName="np-optin-note"
                     />
                   </form>
                   {emailError && <p className="np-err" role="alert">{emailError}</p>}

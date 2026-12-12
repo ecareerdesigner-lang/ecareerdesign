@@ -87,7 +87,7 @@ export const PUBLIC_CSS = `
 .np-email { flex: 1 1 240px; max-width: 340px; }
 .np-optin { display: flex; align-items: flex-start; gap: 10px; margin: 14px auto 0; max-width: 520px; text-align: left; font-size: 14.5px; font-weight: 500; line-height: 1.45; color: var(--np-navy); cursor: pointer; }
 .np-optin input { margin-top: 3px; width: 16px; height: 16px; flex: 0 0 auto; accent-color: var(--np-navy); }
-.np-gate .np-note { margin: 8px auto 0; max-width: 520px; text-align: left; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--np-muted); }
+.np-optin-note { margin: 8px auto 0; max-width: 520px; text-align: left; font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--np-muted); background: none; border: 0; padding: 0; }
 .np-again { display: inline-block; margin-top: 20px; color: var(--np-orange-ink); font-weight: 600; background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Sections */
