@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { startHandoff } from "../../lib/scanHandoff";
 import { readResumeFile } from "../../lib/readResumeFile";
 import { usePublicRedesign } from "../../components/public/usePublicRedesign";
+import MarketingOptInField from "../../components/public/MarketingOptInField";
 import NewATSCheckerView from "./NewATSCheckerView";
 
 const TOKENS = {
@@ -132,6 +133,7 @@ export default function ATSCheckerTool() {
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [email, setEmail] = useState("");
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [emailSending, setEmailSending] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -142,6 +144,7 @@ export default function ATSCheckerTool() {
     setError("");
     setResult(null);
     setUnlocked(false);
+    setMarketingOptIn(false);
     trackEvent("assessment_started", { tool: "ats_checker" });
     try {
       const resumeText = await readResumeFile(file);
@@ -172,6 +175,7 @@ export default function ATSCheckerTool() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
+          marketingOptIn,
           overallScore: result.overallScore,
           atsScore: result.atsScore,
           keywordScore: result.keywordScore,
@@ -193,6 +197,7 @@ export default function ATSCheckerTool() {
     setResult(null);
     setUnlocked(false);
     setError("");
+    setMarketingOptIn(false);
   }
 
   function trackFixClick() {
@@ -204,7 +209,7 @@ export default function ATSCheckerTool() {
     return (
       <NewATSCheckerView
         file={file} setFile={setFile} loading={loading} error={error} result={result}
-        email={email} setEmail={setEmail} unlocked={unlocked}
+        email={email} setEmail={setEmail} marketingOptIn={marketingOptIn} setMarketingOptIn={setMarketingOptIn} unlocked={unlocked}
         emailSending={emailSending} emailError={emailError}
         runCheck={runCheck} unlockResults={unlockResults} startOver={startOver}
         trackFixClick={trackFixClick}
@@ -296,16 +301,23 @@ export default function ATSCheckerTool() {
             {!unlocked ? (
               <div style={styles.gateBox}>
                 <p style={styles.gateText}>Want a copy of this report for later? We'll email it to you.</p>
-                <form onSubmit={unlockResults} style={styles.emailRow}>
-                  <input
-                    type="email"
-                    placeholder="you@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={styles.emailInput}
-                    required
+                <form onSubmit={unlockResults}>
+                  <div style={styles.emailRow}>
+                    <input
+                      type="email"
+                      placeholder="you@email.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      style={styles.emailInput}
+                      required
+                    />
+                    <button type="submit" style={styles.button}>Email Me This Report</button>
+                  </div>
+                  <MarketingOptInField
+                    id="ats-marketing-opt-in-legacy"
+                    checked={marketingOptIn}
+                    onChange={setMarketingOptIn}
                   />
-                  <button type="submit" style={styles.button}>Email Me This Report</button>
                 </form>
                 {emailError && <p style={styles.errorText}>{emailError}</p>}
               </div>

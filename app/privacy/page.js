@@ -1,5 +1,6 @@
 import { pageMeta } from "../../lib/seo";
 import { NEW_PAGES, DocPage } from "../../components/public/Blocks";
+import { MARKETING_CONSENT_TEXT } from "../../lib/marketingConsent.mjs";
 
 export const metadata = pageMeta({
   title: "Privacy Notice | eCareer Design",
@@ -72,8 +73,9 @@ function Body() {
       <p style={s.p}>
         If you create an account, we store your sign-in details with our database provider, Supabase, along with your Premium status
         and any resume profile you save to your account. Payments are handled by Stripe; we receive confirmation of your plan but
-        never see your card number. If you subscribe to email updates or score emails, we use Resend to send them, and every email
-        includes an unsubscribe link.
+        never see your card number. Your report email is sent whether or not you opt in. We only send career tips and
+        offers if you check the box that says “{MARKETING_CONSENT_TEXT}” Every one of those emails has an unsubscribe
+        link. We use Resend to send them.
       </p>
 
       <h2 style={s.h2}>Apply Assistant browser extension (Premium)</h2>
@@ -135,7 +137,7 @@ function Body() {
 export default function PrivacyPage() {
   if (NEW_PAGES) {
     return (
-      <DocPage title="Privacy Notice" updated="Last updated: November 2026">
+      <DocPage title="Privacy Notice" updated="Last updated: December 2026">
         <Body />
       </DocPage>
     );
@@ -144,7 +146,7 @@ export default function PrivacyPage() {
     <div style={styles.page}>
       <a href="/" style={styles.back}>&larr; Back to eCareer Design</a>
       <h1 style={styles.h1}>Privacy Notice</h1>
-      <p style={styles.updated}>Last updated: November 2026</p>
+      <p style={styles.updated}>Last updated: December 2026</p>
       <Body />
     </div>
   );

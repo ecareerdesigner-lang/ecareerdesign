@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { logError } from "@/lib/logError.js";
+import { maySendNurture } from "@/lib/marketingConsent.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ function withFooter(text, token) {
   return `${text}
 
 --
-You're getting this because you requested a free resume report at ecareerdesign.net.
+You're getting this because you asked for career tips and offers from eCareer Design.
 Unsubscribe: ${unsubscribeUrl(token)}
 
 ${MAILING_ADDRESS}`;
@@ -102,10 +103,14 @@ export async function GET(request) {
   let day5Sent = 0;
 
   try {
+    // marketing_consent is required. If the column is missing, this query
+    // throws and the handler sends nothing, rather than emailing people
+    // who never opted in.
     const day2Leads = await selectWithRetry(() =>
       supabaseAdmin
         .from("email_nurture_leads")
-        .select("id, email, unsubscribe_token")
+        .select("id, email, unsubscribe_token, marketing_consent, unsubscribed_at")
+        .eq("marketing_consent", true)
         .is("unsubscribed_at", null)
         .is("day2_sent_at", null)
         .lte("captured_at", new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString())
@@ -113,7 +118,7 @@ export async function GET(request) {
 
     for (const lead of day2Leads || []) {
       try {
-        if (!lead.unsubscribe_token) continue; // never send without an opt-out link
+        if (!maySendNurture(lead)) continue;
         await sendNurtureEmail(resend, lead, day2Email());
         await supabaseAdmin
           .from("email_nurture_leads")
@@ -129,7 +134,8 @@ export async function GET(request) {
     const day5Leads = await selectWithRetry(() =>
       supabaseAdmin
         .from("email_nurture_leads")
-        .select("id, email, unsubscribe_token")
+        .select("id, email, unsubscribe_token, marketing_consent, unsubscribed_at")
+        .eq("marketing_consent", true)
         .is("unsubscribed_at", null)
         .is("day5_sent_at", null)
         .lte("captured_at", new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString())
@@ -137,7 +143,7 @@ export async function GET(request) {
 
     for (const lead of day5Leads || []) {
       try {
-        if (!lead.unsubscribe_token) continue; // never send without an opt-out link
+        if (!maySendNurture(lead)) continue;
         await sendNurtureEmail(resend, lead, day5Email());
         await supabaseAdmin
           .from("email_nurture_leads")

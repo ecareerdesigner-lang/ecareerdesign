@@ -1,9 +1,10 @@
 import { logError } from "@/lib/logError.js";
+import { recordMarketingOptIn } from "@/lib/recordMarketingOptIn.js";
 
 export async function POST(req) {
-  let email, scores = {};
+  let email, marketingOptIn, scores = {};
   try {
-    ({ email, ...scores } = await req.json());
+    ({ email, marketingOptIn, ...scores } = await req.json());
   } catch (e) {
     return Response.json({ success: false, error: "Could not read the request." }, { status: 400 });
   }
@@ -68,31 +69,12 @@ This is an independent tool, not an official product of any employer, agency, or
       return Response.json({ success: false, error: sendResult.error.message || "Could not send the email." }, { status: 500 });
     }
 
-    if (process.env.RESEND_AUDIENCE_ID) {
-      try {
-        await resend.contacts.create({
-          email,
-          audienceId: process.env.RESEND_AUDIENCE_ID,
-          unsubscribed: false,
-        });
-      } catch (e) {
-        console.error("Resend contact create failed (non-fatal):", e);
-      }
-    }
-
-    try {
-      const { createClient } = await import("@supabase/supabase-js");
-      const supabaseAdmin = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.SUPABASE_SERVICE_ROLE_KEY
-      );
-      await supabaseAdmin
-        .from("email_nurture_leads")
-        .insert({ email, source_tool: "ats_checker" })
-        .select();
-    } catch (e) {
-      console.error("email_nurture_leads insert failed (non-fatal):", e);
-    }
+    await recordMarketingOptIn({
+      resend,
+      email,
+      marketingOptIn,
+      sourceTool: "ats_checker",
+    });
 
     return Response.json({ success: true });
   } catch (e) {
