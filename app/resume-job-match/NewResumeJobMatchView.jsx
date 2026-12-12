@@ -1,12 +1,13 @@
 "use client";
 import { useEffect } from "react";
 import PublicShell, { PhotoBand } from "../../components/public/PublicShell";
+import MarketingOptInField from "../../components/public/MarketingOptInField";
 
 // Presentation only. State, the parse/score calls and the email send all stay in
 // ResumeJobMatchTool.jsx and arrive here as props, so this view cannot change how anything works.
 export default function NewResumeJobMatchView({
   file, setFile, jobDescription, setJobDescription,
-  loading, error, result, email, setEmail, unlocked, emailSending, emailError,
+  loading, error, result, email, setEmail, marketingOptIn, setMarketingOptIn, unlocked, emailSending, emailError,
   runMatch, unlockResults, startOver,
 }) {
   // When the score arrives (or the user starts over), bring the card back into view.
@@ -126,18 +127,27 @@ export default function NewResumeJobMatchView({
               {!unlocked ? (
                 <div className="np-gate">
                   <p>Want a copy of this report for later? We&apos;ll email it to you.</p>
-                  <form onSubmit={unlockResults} className="np-email-row">
-                    <label className="np-sr" htmlFor="np-email">Your email address</label>
-                    <input
-                      id="np-email"
-                      className="np-email"
-                      type="email"
-                      placeholder="you@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
+                  <form onSubmit={unlockResults}>
+                    <div className="np-email-row">
+                      <label className="np-sr" htmlFor="np-email">Your email address</label>
+                      <input
+                        id="np-email"
+                        className="np-email"
+                        type="email"
+                        placeholder="you@email.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                      <button type="submit" className="np-btn np-btn-navy">Email Me This Report</button>
+                    </div>
+                    <MarketingOptInField
+                      id="match-marketing-opt-in"
+                      checked={marketingOptIn}
+                      onChange={setMarketingOptIn}
+                      labelClassName="np-optin"
+                      noteClassName="np-optin-note"
                     />
-                    <button type="submit" className="np-btn np-btn-navy">Email Me This Report</button>
                   </form>
                   {emailError && <p className="np-err" role="alert">{emailError}</p>}
                 </div>

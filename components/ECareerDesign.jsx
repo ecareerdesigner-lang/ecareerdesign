@@ -6,6 +6,7 @@ import Link from "next/link";
 import NewLanding from "./landing/NewLanding";
 import NewDashboardView from "./dashboard/NewDashboardView";
 import { usePublicRedesign } from "./public/usePublicRedesign";
+import MarketingOptInField from "./public/MarketingOptInField";
 import NewAuthView from "./auth/NewAuthView";
 import ToolsChrome, { TOOLS_FONT_CLASS } from "./tools/ToolsChrome";
 import { supabase } from "../lib/supabase";
@@ -1752,6 +1753,7 @@ const [resumeScoreFile, setResumeScoreFile] = useState(null);
   const [resumeScoreError, setResumeScoreError] = useState("");
   const [resumeScoreResult, setResumeScoreResult] = useState(null);
   const [resumeScoreEmailInput, setResumeScoreEmailInput] = useState("");
+  const [resumeScoreOptIn, setResumeScoreOptIn] = useState(false);
   const [resumeScoreEmailStatus, setResumeScoreEmailStatus] = useState("idle"); // 'idle' | 'sending' | 'sent' | 'error'
   const [returnToView, setReturnToView] = useState("landing");
   const [returnToMode, setReturnToMode] = useState(null);
@@ -2048,6 +2050,7 @@ async function handleAuthSubmit() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             email: user.email,
+            marketingOptIn: resumeScoreOptIn,
             overallScore: parsed.overallScore,
             atsScore: parsed.atsScore,
             keywordScore: parsed.keywordScore,
@@ -2075,6 +2078,7 @@ async function handleAuthSubmit() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: resumeScoreEmailInput,
+          marketingOptIn: resumeScoreOptIn,
           overallScore: resumeScoreResult.overallScore,
           atsScore: resumeScoreResult.atsScore,
           keywordScore: resumeScoreResult.keywordScore,
@@ -4616,6 +4620,18 @@ async function runJobCardMatch(job, key) {
                   </label>
                 </div>
 
+                {currentUser && (
+                  <div style={{ marginBottom: 14 }}>
+                    <MarketingOptInField
+                      id="resume-score-marketing-opt-in"
+                      checked={resumeScoreOptIn}
+                      onChange={setResumeScoreOptIn}
+                      labelStyle={{ margin: 0, maxWidth: "none", color: TOKENS.ink }}
+                      noteStyle={{ margin: "8px 0 0", maxWidth: "none", color: TOKENS.inkSoft }}
+                    />
+                  </div>
+                )}
+
                 <Button
                   variant="primary"
                   icon={resumeScoreLoading ? <Loader2 size={14} className="cf-spin" /> : <Sparkles size={14} />}
@@ -4719,6 +4735,13 @@ async function runJobCardMatch(job, key) {
                         {resumeScoreEmailStatus === "sending" ? "Sending..." : "Unlock My Full Results"}
                       </Button>
                     </div>
+                    <MarketingOptInField
+                      id="resume-score-gate-marketing-opt-in"
+                      checked={resumeScoreOptIn}
+                      onChange={setResumeScoreOptIn}
+                      labelStyle={{ color: TOKENS.ink }}
+                      noteStyle={{ color: TOKENS.inkSoft }}
+                    />
                     {resumeScoreEmailStatus === "error" && (
                       <p style={{ color: TOKENS.red, fontSize: 13, margin: "8px 0 0" }}>
                         Could not send that — check the address and try again.

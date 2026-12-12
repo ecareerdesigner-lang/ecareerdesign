@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { readResumeFile } from "../../lib/readResumeFile";
 import { usePublicRedesign } from "../../components/public/usePublicRedesign";
+import MarketingOptInField from "../../components/public/MarketingOptInField";
 import NewResumeJobMatchView from "./NewResumeJobMatchView";
 import { trackEvent } from "../../lib/analytics";
 
@@ -132,6 +133,7 @@ export default function ResumeJobMatchTool() {
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [email, setEmail] = useState("");
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [emailSending, setEmailSending] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -142,6 +144,7 @@ export default function ResumeJobMatchTool() {
     setError("");
     setResult(null);
     setUnlocked(false);
+    setMarketingOptIn(false);
     trackEvent("assessment_started", { tool: "resume_job_match" });
     try {
       const resumeText = await readResumeFile(file);
@@ -171,6 +174,7 @@ export default function ResumeJobMatchTool() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
+          marketingOptIn,
           score: result.score,
           matchedSkills: result.matchedSkills,
           missingSkills: result.missingSkills,
@@ -189,6 +193,7 @@ export default function ResumeJobMatchTool() {
     setResult(null);
     setUnlocked(false);
     setError("");
+    setMarketingOptIn(false);
   }
 
   if (newLook) {
@@ -197,7 +202,7 @@ export default function ResumeJobMatchTool() {
         file={file} setFile={setFile}
         jobDescription={jobDescription} setJobDescription={setJobDescription}
         loading={loading} error={error} result={result}
-        email={email} setEmail={setEmail} unlocked={unlocked}
+        email={email} setEmail={setEmail} marketingOptIn={marketingOptIn} setMarketingOptIn={setMarketingOptIn} unlocked={unlocked}
         emailSending={emailSending} emailError={emailError}
         runMatch={runMatch} unlockResults={unlockResults} startOver={startOver}
       />
@@ -298,16 +303,23 @@ export default function ResumeJobMatchTool() {
             {!unlocked ? (
               <div style={styles.gateBox}>
                 <p style={styles.gateText}>Want a copy of this report for later? We'll email it to you.</p>
-                <form onSubmit={unlockResults} style={styles.emailRow}>
-                  <input
-                    type="email"
-                    placeholder="you@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={styles.emailInput}
-                    required
+                <form onSubmit={unlockResults}>
+                  <div style={styles.emailRow}>
+                    <input
+                      type="email"
+                      placeholder="you@email.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      style={styles.emailInput}
+                      required
+                    />
+                    <button type="submit" style={styles.button}>Email Me This Report</button>
+                  </div>
+                  <MarketingOptInField
+                    id="match-marketing-opt-in-legacy"
+                    checked={marketingOptIn}
+                    onChange={setMarketingOptIn}
                   />
-                  <button type="submit" style={styles.button}>Email Me This Report</button>
                 </form>
                 {emailError && <p style={styles.errorText}>{emailError}</p>}
               </div>

@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import PublicShell, { PhotoBand } from "../../components/public/PublicShell";
 import { Faq, Section } from "../../components/public/Blocks";
+import MarketingOptInField from "../../components/public/MarketingOptInField";
 
 export const ATS_FAQ = [
   { q: "What is an ATS score?", a: "An ATS score is a number that reflects how well your resume matches a job description and how cleanly it can be read by Applicant Tracking System software. This free ATS score checker calculates it instantly from your resume." },
@@ -14,7 +15,7 @@ export const ATS_FAQ = [
 // Presentation only. State, the parse/score calls and the email send stay in ATSCheckerTool.jsx
 // and arrive here as props, so this view cannot change how anything works.
 export default function NewATSCheckerView({
-  file, setFile, loading, error, result, email, setEmail, unlocked, emailSending, emailError,
+  file, setFile, loading, error, result, email, setEmail, marketingOptIn, setMarketingOptIn, unlocked, emailSending, emailError,
   runCheck, unlockResults, startOver, trackFixClick,
 }) {
   useEffect(() => {
@@ -122,10 +123,19 @@ export default function NewATSCheckerView({
               {!unlocked ? (
                 <div className="np-gate">
                   <p>Want a copy of this report for later? We&apos;ll email it to you.</p>
-                  <form onSubmit={unlockResults} className="np-email-row">
-                    <label className="np-sr" htmlFor="np-email">Your email address</label>
-                    <input id="np-email" className="np-email" type="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                    <button type="submit" className="np-btn np-btn-navy">Email Me This Report</button>
+                  <form onSubmit={unlockResults}>
+                    <div className="np-email-row">
+                      <label className="np-sr" htmlFor="np-email">Your email address</label>
+                      <input id="np-email" className="np-email" type="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                      <button type="submit" className="np-btn np-btn-navy">Email Me This Report</button>
+                    </div>
+                    <MarketingOptInField
+                      id="ats-marketing-opt-in"
+                      checked={marketingOptIn}
+                      onChange={setMarketingOptIn}
+                      labelClassName="np-optin"
+                      noteClassName="np-optin-note"
+                    />
                   </form>
                   {emailError && <p className="np-err" role="alert">{emailError}</p>}
                 </div>
