@@ -4,6 +4,7 @@ import { useState } from "react";
 import { readResumeFile } from "../../lib/readResumeFile";
 import { usePublicRedesign } from "../../components/public/usePublicRedesign";
 import NewResumeJobMatchView from "./NewResumeJobMatchView";
+import { trackEvent } from "../../lib/analytics";
 
 const TOKENS = {
   ink: "#16283D",
@@ -79,12 +80,6 @@ Output STRICT, VALID JSON in exactly this shape:
   "summary": "2-3 sentence honest assessment of fit, mentioning the strongest match and the biggest gap"
 }
 Every string value must be valid JSON: escape any internal double quotes as \\", and do not include literal line breaks inside any string value. Return ONLY the JSON object, no markdown fences, no commentary.`;
-}
-
-function trackEvent(name, params) {
-  if (typeof window !== "undefined" && typeof window.gtag === "function") {
-    window.gtag("event", name, params || {});
-  }
 }
 
 async function callClaude(prompt, maxTokens = 1200) {

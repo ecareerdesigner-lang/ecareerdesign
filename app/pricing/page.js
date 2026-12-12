@@ -241,7 +241,7 @@ function OldPricingPage() {
               <Feature title="Job Search">Search real postings across USAJOBS, Adzuna &amp; Jooble.</Feature>
             </div>
             <Link
-              href="/?view=auth"
+              href="/?view=auth&mode=signup"
               style={{ display: "block", textAlign: "center", padding: "14px 20px", borderRadius: 10, border: `1.5px solid ${TOKENS.ink}`, color: TOKENS.ink, fontWeight: 600, fontSize: 15, textDecoration: "none" }}
             >
               Get Started Free
@@ -339,7 +339,7 @@ function OldPricingPage() {
 
         <p style={{ fontSize: 14, color: TOKENS.inkSoft, textAlign: "center" }}>
           Don't have an account yet?{" "}
-          <Link href="/?view=auth" style={{ color: TOKENS.accent, fontWeight: 500 }}>
+          <Link href="/?view=auth&mode=signup" style={{ color: TOKENS.accent, fontWeight: 500 }}>
             Sign up first
           </Link>
         </p>
@@ -391,7 +391,7 @@ function NewPricing() {
               <Feature title="Cover Letter">Generate a matching cover letter. 2 free generations.</Feature>
               <Feature title="Job Search">Search real postings across USAJOBS, Adzuna &amp; Jooble.</Feature>
             </div>
-            <Link href="/?view=auth" className="np-btn np-btn-gh np-btn-block">Get Started Free</Link>
+            <Link href="/?view=auth&mode=signup" className="np-btn np-btn-gh np-btn-block">Get Started Free</Link>
           </div>
 
           <div className="np-card np-card-dark">
@@ -471,7 +471,7 @@ function NewPricing() {
 
       <CtaBand eyebrow="Not ready yet?" title="Score your resume free first. No account needed.">
         <Link href="/ats-checker" className="np-btn np-btn-or">Check My Score Free</Link>
-        <Link href="/?view=auth" className="np-btn np-btn-line">Sign up free</Link>
+        <Link href="/?view=auth&mode=signup" className="np-btn np-btn-line">Sign up free</Link>
       </CtaBand>
     </PublicShell>
   );

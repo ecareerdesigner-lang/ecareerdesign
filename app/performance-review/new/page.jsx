@@ -29,7 +29,9 @@ export default function NewPerformanceReviewPage() {
     async function checkAuth() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        router.push("/");
+        // /performance-review redirects here. Keep the query string (utm_*) on the way home.
+        const search = window.location.search;
+        router.push(search ? `/${search}` : "/");
         return;
       }
       setUserId(user.id);

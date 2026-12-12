@@ -34,6 +34,20 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Signup is a view inside the homepage app, not its own route.
+      // 307 (permanent: false) so the target can change later.
+      // Incoming query strings are merged onto the destination, so utm_* survives.
+      {
+        source: '/signup',
+        destination: '/?view=auth&mode=signup',
+        permanent: false,
+      },
+      // The sitemap lists /performance-review, but only /new and /[id] exist.
+      {
+        source: '/performance-review',
+        destination: '/performance-review/new',
+        permanent: false,
+      },
       // HeyCatch short links: /a -> /?utm_source=heycatch&utm_campaign=a
       {
         source: '/:l([a-z0-9])',
