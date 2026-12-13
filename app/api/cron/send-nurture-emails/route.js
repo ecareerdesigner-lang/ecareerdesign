@@ -86,17 +86,17 @@ async function selectWithRetry(buildQuery, retries = 2) {
   throw lastError;
 }
 
-// Kill switch. Day-2 and day-5 nurture emails are paused until leads in
-// email_nurture_leads have a consent record. Set this to false to send again.
+// Kill switch. Day-2 and day-5 nurture emails send only when this is false,
+// and only to leads with marketing_consent = true. Set this to true to pause.
 // The daily job-match cron is a different route and is not affected.
-const NURTURE_EMAILS_PAUSED = true;
+const NURTURE_EMAILS_PAUSED = false;
 
 export async function GET(request) {
   if (NURTURE_EMAILS_PAUSED) {
     return Response.json({
       success: true,
       paused: true,
-      reason: "Nurture emails are paused until lead consent is recorded.",
+      reason: "Nurture emails are paused.",
       day2Sent: 0,
       day5Sent: 0,
     });
