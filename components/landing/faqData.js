@@ -1,6 +1,10 @@
 // Homepage FAQ content. Plain data module so the server page can emit FAQPage schema from it.
 export const FAQS = [
   {
+    q: "What does ATS mean?",
+    a: "ATS stands for Applicant Tracking System, the software most employers use to screen resumes before a person reads them. Your free scan includes an ATS score.",
+  },
+  {
     q: "Will it sound like AI wrote it?",
     a: "It starts from your real background and the exact posting, so the result is your experience, sharpened. You review and edit everything before it goes anywhere.",
   },
