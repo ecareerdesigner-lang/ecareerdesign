@@ -39,6 +39,7 @@ export default function NewATSCheckerView({
           <p className="np-eyebrow">Free ATS Score Checker</p>
           <h1>Check Your Resume&rsquo;s ATS Score <em>Free in 30 Seconds</em></h1>
           <p className="np-lead">
+            ATS = Applicant Tracking System, the software most employers use to screen resumes before a person reads them.
             Calculate your resume&rsquo;s ATS score instantly. Upload your resume to get an Overall Score, ATS Score,
             Keyword Score, and Formatting Score, plus the specific bullet points and missing skills holding you back.
           </p>

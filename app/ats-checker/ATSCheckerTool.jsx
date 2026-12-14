@@ -219,6 +219,7 @@ export default function ATSCheckerTool() {
       <p style={styles.eyebrow}>Free ATS Score Checker</p>
       <h1 style={styles.h1}>Check Your Resume's ATS Score Free in 30 Seconds</h1>
       <p style={styles.sub}>
+        ATS = Applicant Tracking System, the software most employers use to screen resumes before a person reads them.
         Calculate your resume's ATS score instantly — upload your resume to get an Overall Score, ATS Score,
         Keyword Score, and Formatting Score, plus the specific bullet points and missing skills holding you back.
       </p>

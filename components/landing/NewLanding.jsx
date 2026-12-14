@@ -27,8 +27,8 @@ const body = Inter({
 
 const TICKER = [
   "USAJOBS, Adzuna & Jooble search",
-  "STAR responses",
-  "ATS scoring",
+  "STAR answers (Situation, Task, Action, Result)",
+  "ATS resume scoring",
   "Voice mock interviews",
   "Tailored cover letters",
   "Performance reviews",
@@ -229,11 +229,16 @@ export default function NewLanding({
               <span className="nl-pill">AI resume builder · Free 30-second scan</span>
               <span className="nl-pill">Full toolkit at $9.99/mo · Jobscan Premium is $49.95/mo</span>
               <h1 className="nl-h1">
-                Your resume, rebuilt for the job you <em>actually want.</em>
+                See what&rsquo;s holding your resume back, then tailor it to the job.
               </h1>
-              <p className="nl-lead" style={{ maxWidth: 540 }}>
-                For career changers, returners and federal applicants: upload your resume and see your ATS, keyword and formatting scores in seconds. Then paste any job posting and get a tailored resume, cover letter and interview answers built from one background you enter once.
-              </p>
+              <div className="nl-stack" style={{ gap: 10, maxWidth: 540 }}>
+                <p className="nl-lead">
+                  Switching fields, returning to work after a break, or applying for federal jobs? Upload your resume and get a free score in seconds: how well screening software can read it (your ATS score), how well it matches the job&rsquo;s keywords, and how clean its formatting is. Then paste any job posting and get a tailored resume, cover letter and interview answers, built from your background, which you enter only once.
+                </p>
+                <p className="nl-fine">
+                  ATS = Applicant Tracking System, the software most employers use to screen resumes before a person reads them.
+                </p>
+              </div>
               <div className="nl-actions">
                 <button type="button" className="nl-btn nl-btn-or" style={{ padding: "15px 28px", fontSize: 17 }} onClick={onScan}>
                   Scan my resume free
@@ -242,7 +247,12 @@ export default function NewLanding({
                   Check a job match
                 </Link>
               </div>
-              <p className="nl-fine">No credit card. Works for any posting from any employer.</p>
+              <div className="nl-stack" style={{ gap: 8, maxWidth: 540 }}>
+                <p className="nl-fine">No credit card. Works for any posting from any employer.</p>
+                <p className="nl-fine">
+                  Free: resume score, job search, and 2 free tries each of the resume builder, job tailoring and cover letters. Premium ($9.99/mo) or the $15.99 30-day pass adds unlimited builders, the Interview Coach, the Performance Review Writer, a career dashboard and the Apply Assistant Chrome extension.
+                </p>
+              </div>
               {(SITE_PROOF.usage || SITE_PROOF.avatars.length > 0) && (
                 <div className="nl-usage">
                   {SITE_PROOF.avatars.length > 0 && (
@@ -260,7 +270,7 @@ export default function NewLanding({
             </div>
 
             <div className="nl-card-wrap">
-              <div className="nl-report" role="img" aria-label="Sample readiness report: overall score 72, ATS 81, keywords 58, formatting 76">
+              <div className="nl-report" role="img" aria-label="Sample readiness report: overall score 72, ATS screening 81, keywords 58, formatting 76">
                 <div className="nl-report-head">
                   <span className="nl-display" style={{ fontSize: 19 }}>Readiness report</span>
                   <span className="nl-tag">Sample</span>
@@ -272,7 +282,7 @@ export default function NewLanding({
                   </span>
                 </div>
                 <div className="nl-stack" style={{ gap: 12 }}>
-                  <div className="nl-bar-row"><span>ATS</span><span className="nl-bar"><i style={{ width: "81%", background: "#2F5D8F" }} /></span><b>81</b></div>
+                  <div className="nl-bar-row"><span>ATS (screening)</span><span className="nl-bar"><i style={{ width: "81%", background: "#2F5D8F" }} /></span><b>81</b></div>
                   <div className="nl-bar-row"><span>Keywords</span><span className="nl-bar"><i style={{ width: "58%", background: "#F2660A" }} /></span><b>58</b></div>
                   <div className="nl-bar-row"><span>Formatting</span><span className="nl-bar"><i style={{ width: "76%", background: "#2F5D8F" }} /></span><b>76</b></div>
                 </div>
@@ -347,14 +357,14 @@ export default function NewLanding({
           </div>
           <div className="nl-grid">
             <div className="nl-rv nl-aud" style={{ color: "#16283D" }}>
-              <span className="k">Changing careers</span>
+              <span className="k">Switching to a new field</span>
               <h3>Reframe what you&rsquo;ve done</h3>
               <p>Translate skills from one field into the language of another, with a match score before you apply.</p>
             </div>
             <div className="nl-rv nl-aud or" style={{ color: "#16283D" }}>
-              <span className="k">Starting or returning</span>
+              <span className="k">New grads &amp; returning to work after a break</span>
               <h3>Build from a blank page</h3>
-              <p>Turn coursework, projects and gaps in your history into a clean, ATS-friendly resume in minutes.</p>
+              <p>Turn coursework, projects and gaps in your history into a clean resume that screening software (ATS) can read, in minutes.</p>
             </div>
             <div className="nl-rv nl-aud" style={{ color: "#16283D" }}>
               <span className="k">Moving up</span>
@@ -364,7 +374,7 @@ export default function NewLanding({
             <div className="nl-rv nl-aud dk">
               <span className="k">Public sector &amp; military</span>
               <h3>Federal roles, covered</h3>
-              <p>Search USAJOBS directly and get STAR responses for any posting, alongside every private-sector tool.</p>
+              <p>Search USAJOBS directly and get STAR-format answers (Situation, Task, Action, Result) for any posting, alongside every private-sector tool.</p>
             </div>
           </div>
         </div>
@@ -401,10 +411,10 @@ export default function NewLanding({
             <h2 className="nl-h2">Everything between you and the offer</h2>
             <p className="nl-lead">Start with the free essentials, including 2 free generations of each builder. Add Premium when you want to move faster.</p>
             <p style={{ fontSize: 16, color: "#3C5069" }}>
-              <b style={{ color: "#16283D" }}>Also included:</b> job search across USAJOBS, Adzuna and Jooble; resume match scoring; and a career dashboard to track your search.
+              <b style={{ color: "#16283D" }}>Also included:</b> free job search across USAJOBS, Adzuna and Jooble. Premium adds resume match scoring and a career dashboard to track your search.
             </p>
             <p className="nl-federal">
-              <b>Federal applicants:</b> check your resume against the announcement&rsquo;s exact specialized-experience language.{" "}
+              <b>Federal applicants:</b> check your resume against the job announcement&rsquo;s exact &ldquo;specialized experience&rdquo; requirements (the experience it says you must have).{" "}
               <Link href="/federal-resume-builder">See the federal resume builder &rarr;</Link>
             </p>
             <div className="nl-actions">
@@ -419,7 +429,7 @@ export default function NewLanding({
               <div className="nl-tool-body">
                 <span className="nl-badge">Free</span>
                 <h3>Readiness Scan</h3>
-                <p>An instant, honest read on your resume: overall, ATS, keyword and formatting scores, plus weak bullets and missing skills.</p>
+                <p>An instant, honest read on your resume: overall score, ATS score (how well screening software can read it), keyword and formatting scores, plus weak bullets and missing skills.</p>
                 <button type="button" className="nl-tool-link" onClick={onScan}>Run the free scan &rarr;</button>
               </div>
             </article>
@@ -428,7 +438,7 @@ export default function NewLanding({
               <div className="nl-tool-body">
                 <span className="nl-badge">2 free</span>
                 <h3>Resume Builder</h3>
-                <p>Build a clean, ATS-friendly resume in minutes from the background you enter once.</p>
+                <p>Build a clean resume that screening software (ATS) can read in minutes from the background you enter once.</p>
                 <button type="button" className="nl-tool-link" onClick={() => onBuilder("resume")}>Open the Resume Builder &rarr;</button>
               </div>
             </article>
@@ -436,8 +446,8 @@ export default function NewLanding({
               <ArtStar />
               <div className="nl-tool-body">
                 <span className="nl-badge">2 free</span>
-                <h3>STAR Job Tailoring</h3>
-                <p>Paste any posting and get STAR responses shaped to exactly what that hiring team is looking for.</p>
+                <h3>Job Tailoring (STAR answers)</h3>
+                <p>Paste any posting and get answers in STAR format (Situation, Task, Action, Result), shaped to what that hiring team is looking for.</p>
                 <button type="button" className="nl-tool-link" onClick={() => onBuilder("application")}>Tailor to a job posting &rarr;</button>
               </div>
             </article>
@@ -493,7 +503,7 @@ export default function NewLanding({
           <div className="nl-steps">
             <div className="nl-step nl-rv"><span className="n">1</span><h3>Enter your background once</h3><p>Upload your resume or type it in. That&rsquo;s the last time you start from scratch.</p></div>
             <div className="nl-step nl-rv"><span className="n">2</span><h3>Paste any job posting</h3><p>From any employer or job board. See your match score and exactly what&rsquo;s missing.</p></div>
-            <div className="nl-step nl-rv"><span className="n">3</span><h3>Get your full application</h3><p>A tailored resume, STAR answers and a cover letter, ready for you to review and send.</p></div>
+            <div className="nl-step nl-rv"><span className="n">3</span><h3>Get your full application</h3><p>A tailored resume, STAR-format interview answers and a cover letter, ready for you to review and send.</p></div>
           </div>
         </div>
       </section>
@@ -544,7 +554,7 @@ export default function NewLanding({
                 {SITE_PROOF.freeTierLine && <span className="sub" style={{ fontWeight: 600 }}>{SITE_PROOF.freeTierLine}</span>}
               </div>
               <ul className="nl-chk">
-                <li>Readiness Scan</li><li>Resume Builder (2 free)</li><li>STAR Job Tailoring (2 free)</li><li>Cover Letters (2 free)</li><li>Job search across USAJOBS, Adzuna &amp; Jooble</li>
+                <li>Readiness Scan</li><li>Resume Builder (2 free)</li><li>Job Tailoring, STAR format (2 free)</li><li>Cover Letters (2 free)</li><li>Job search across USAJOBS, Adzuna &amp; Jooble</li>
               </ul>
               <button type="button" className="nl-btn nl-btn-gh" onClick={onScan}>Get started free</button>
             </div>
@@ -556,7 +566,7 @@ export default function NewLanding({
                 <span className="sub">About 5x less than Jobscan Premium ($49.95/mo, checked Sept 24, 2026). <Link href="/jobscan-alternative" style={{ color: "#FFB07A" }}>See the comparison</Link></span>
               </div>
               <ul className="nl-chk">
-                <li>Everything in Free</li><li>Career Dashboard &amp; weekly goals</li><li>Voice Interview Coach</li><li>Resume Match Scoring</li><li>Performance Review Writer</li><li>Apply Assistant Chrome extension</li>
+                <li>Everything in Free</li><li>Unlimited builders</li><li>Career Dashboard &amp; weekly goals</li><li>Voice Interview Coach</li><li>Resume Match Scoring (how well your resume fits each job)</li><li>Performance Review Writer</li><li>Apply Assistant Chrome extension</li>
               </ul>
               <button type="button" className="nl-btn nl-btn-or" onClick={onPremiumCta}>{hasPremium ? "Go to dashboard" : "Subscribe - $9.99/mo"}</button>
               {!hasPremium && SITE_PROOF.guaranteeDays && (
@@ -570,7 +580,7 @@ export default function NewLanding({
                 <span className="sub">Full Premium for 30 days. Nothing to cancel.</span>
               </div>
               <ul className="nl-chk">
-                <li>Everything in Free</li><li>Career Dashboard &amp; daily job matches</li><li>Voice Interview Coach</li><li>Resume Match Scoring</li><li>Performance Review Writer</li><li>Apply Assistant Chrome extension</li>
+                <li>Everything in Free</li><li>Unlimited builders</li><li>Career Dashboard &amp; daily job matches</li><li>Voice Interview Coach</li><li>Resume Match Scoring (how well your resume fits each job)</li><li>Performance Review Writer</li><li>Apply Assistant Chrome extension</li>
               </ul>
               <button type="button" className="nl-btn nl-btn-gh" onClick={onPricing}>Get the 30-Day Pass</button>
             </div>

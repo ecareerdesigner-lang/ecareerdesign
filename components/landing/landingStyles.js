@@ -96,7 +96,7 @@ export const LANDING_CSS = `
 .nl-tag { font-size: 12px; font-weight: 600; color: var(--nl-muted); border: 1px solid var(--nl-line); border-radius: 999px; padding: 3px 10px; }
 .nl-bignum { font-family: var(--nl-display), Georgia, serif; font-weight: 600; font-size: 76px; line-height: 0.9; letter-spacing: -0.04em; color: var(--nl-blue); }
 .nl-bar-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.nl-bar-row span:first-child { width: 86px; font-weight: 500; }
+.nl-bar-row span:first-child { width: 132px; flex-shrink: 0; font-weight: 500; line-height: 1.25; }
 .nl-bar-row b { width: 28px; text-align: right; }
 .nl-bar { flex: 1; height: 10px; background: #E3E8E2; border-radius: 99px; overflow: hidden; }
 .nl-bar i { display: block; height: 100%; }
