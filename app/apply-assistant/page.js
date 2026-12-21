@@ -38,12 +38,12 @@ const STEPS = [
   },
 ];
 
-function Actions({ onDark }) {
+function Actions({ onDark, location }) {
   const secondary = onDark ? "np-btn np-btn-line" : "np-btn np-btn-gh";
   return (
     <div className="np-ph-actions aa-actions">
       <a className="np-btn np-btn-or" href="/ats-checker">Check your resume free</a>
-      <a className={secondary} href={STORE_URL} target="_blank" rel="noopener noreferrer">Add to Chrome</a>
+      <a className={secondary} href={STORE_URL} target="_blank" rel="noopener noreferrer" data-cws-location={location}>Add to Chrome</a>
       <a className={secondary} href="/pricing">See plans</a>
     </div>
   );
@@ -88,7 +88,7 @@ export default function ApplyAssistantPage() {
         lead="The eCareer Design Apply Assistant is a Chrome extension, included with Premium and the 30-day pass. It finds roles that fit your saved resume, drafts a tailored resume and cover letter for each, and fills application forms. Nothing is submitted until you review it and approve it."
         img="/landing/desk.jpg"
       >
-        <Actions onDark />
+        <Actions onDark location="apply_assistant_hero" />
         <p className="np-small">Premium is $9.99/mo and renews until you cancel. The 30-day pass is $15.99, with no auto-renew.</p>
       </PageHero>
 
@@ -120,7 +120,7 @@ export default function ApplyAssistantPage() {
           <h2 className="np-h2" id="controls-heading">You stay in control</h2>
           <p className="np-sub aa-lead">
             The Chrome Web Store listing is{" "}
-            <a className="np-lnk" href={STORE_URL} target="_blank" rel="noopener noreferrer">eCareer Design Apply Assistant</a>
+            <a className="np-lnk" href={STORE_URL} target="_blank" rel="noopener noreferrer" data-cws-location="apply_assistant_control_link">eCareer Design Apply Assistant</a>
             , version 1.0.0.
           </p>
           <div className="aa-split">
@@ -152,7 +152,7 @@ export default function ApplyAssistantPage() {
       </Page>
 
       <CtaBand eyebrow="Next step" title="Start with a free resume check." img="/landing/skyline.jpg">
-        <Actions onDark />
+        <Actions onDark location="apply_assistant_footer" />
       </CtaBand>
     </PublicShell>
   );

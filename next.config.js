@@ -48,12 +48,9 @@ const nextConfig = {
         destination: '/performance-review/new',
         permanent: false,
       },
-      // HeyCatch short links: /a -> /?utm_source=heycatch&utm_campaign=a
-      {
-        source: '/:l([a-z0-9])',
-        destination: '/?utm_source=heycatch&utm_campaign=:l',
-        permanent: false,
-      },
+      // HeyCatch short links (/a, /b, ...) are handled in middleware.ts so an
+      // existing external utm_source is preserved instead of being replaced
+      // with utm_source=heycatch.
       {
         source: '/blog/resume-mistakes-costing-you-interviews',
         destination: '/blog/resume-mistakes-hiring-managers-notice',

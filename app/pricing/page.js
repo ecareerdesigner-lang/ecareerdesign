@@ -285,7 +285,7 @@ function OldPricingPage() {
               {process.env.NEXT_PUBLIC_EXTENSION_URL && (
                 <Feature dark title="Apply Assistant (Chrome extension)">
                   Find roles that fit your resume, get a tailored resume and cover letter for each, and have application forms filled in. You review and approve every send.{" "}
-                  <a href={process.env.NEXT_PUBLIC_EXTENSION_URL} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}>Add to Chrome</a>
+                  <a href={process.env.NEXT_PUBLIC_EXTENSION_URL} target="_blank" rel="noopener noreferrer" data-cws-location="pricing_premium_card" style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}>Add to Chrome</a>
                 </Feature>
               )}
             </div>
@@ -427,7 +427,7 @@ function NewPricing() {
               {process.env.NEXT_PUBLIC_EXTENSION_URL && (
                 <Feature dark title="Apply Assistant (Chrome extension)">
                   Find roles that fit your resume, get a tailored resume and cover letter for each, and have application forms filled in. You review and approve every send.{" "}
-                  <a href={process.env.NEXT_PUBLIC_EXTENSION_URL} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}>Add to Chrome</a>
+                  <a href={process.env.NEXT_PUBLIC_EXTENSION_URL} target="_blank" rel="noopener noreferrer" data-cws-location="pricing_premium_card" style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}>Add to Chrome</a>
                 </Feature>
               )}
             </div>

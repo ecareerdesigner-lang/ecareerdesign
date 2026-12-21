@@ -13,14 +13,59 @@ import type { NextRequest } from 'next/server';
  * lets RLS stay enabled on the business tables with no public policies.
  */
 export const config = {
-  matcher: ['/api/business/:path*'],
+  matcher: ['/api/business/:path*', '/:short([a-z0-9])', '/:short([a-z0-9])/'],
 };
+
+const INTERNAL_UTM_SOURCES = new Set([
+  'homepage',
+  'resume_score',
+  'dashboard',
+  'ats_checker',
+  'deep_link',
+  'quiz',
+]);
+
+// HeyCatch short links used to land on /?utm_source=heycatch&utm_campaign=<letter>.
+// Next.js then merged the inbound query on top of that destination, which
+// replaced a real utm_source/utm_campaign (for example linkedin /
+// apply-assistant-launch) with the internal heycatch stamp.
+function shortLinkRedirect(request: NextRequest) {
+  const match = request.nextUrl.pathname.match(/^\/([a-z0-9])\/?$/);
+  if (!match) return null;
+
+  const incoming = request.nextUrl.searchParams;
+  const dest = request.nextUrl.clone();
+  dest.pathname = '/';
+
+  const existingSource = (incoming.get('utm_source') || '').trim();
+  const keepExternal =
+    !!existingSource &&
+    existingSource.toLowerCase() !== 'heycatch' &&
+    !INTERNAL_UTM_SOURCES.has(existingSource.toLowerCase());
+
+  if (keepExternal) {
+    dest.search = request.nextUrl.search;
+    return NextResponse.redirect(dest, 307);
+  }
+
+  dest.search = '';
+  incoming.forEach((value, key) => {
+    if (key === 'utm_source' || key === 'utm_medium' || key === 'utm_campaign') return;
+    dest.searchParams.set(key, value);
+  });
+  dest.searchParams.set('utm_source', 'heycatch');
+  dest.searchParams.set('utm_campaign', match[1]);
+  return NextResponse.redirect(dest, 307);
+}
 
 function deny(status: number, message: string) {
   return NextResponse.json({ error: message }, { status });
 }
 
 export async function middleware(request: NextRequest) {
+  const shortLink = shortLinkRedirect(request);
+  if (shortLink) return shortLink;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

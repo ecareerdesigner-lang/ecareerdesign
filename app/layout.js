@@ -3,6 +3,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Fraunces, Inter, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import HeyCatchInit from "../components/HeyCatchInit";
+import AnalyticsBoot from "../components/AnalyticsBoot";
+import { FIRST_TOUCH_BOOT_SCRIPT } from "../lib/firstTouch";
 
 // Binds the site to the company as one entity. sameAs lists only profiles the
 // company owns (the same ones linked in the site footer).
@@ -73,9 +75,13 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c") }}
         />
         {children}
+        <AnalyticsBoot />
         <HeyCatchInit />
         <Analytics />
         <SpeedInsights />
+        <Script id="first-touch-capture" strategy="beforeInteractive">
+          {FIRST_TOUCH_BOOT_SCRIPT}
+        </Script>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-PST16FSVMK"
           strategy="beforeInteractive"
