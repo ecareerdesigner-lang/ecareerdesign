@@ -8,12 +8,12 @@ import { FOOTER_DISCLAIMER, insertPageDisclaimer } from "../../../lib/independen
 import { localPostBySlug, mergeLocalPosts } from "../../../lib/localBlogPosts";
 import { NEW_PAGES, PublicShell, PageHero, Page } from "../../../components/public/Blocks";
 
-// Approved title and description for the lead page. The H1 stays post.title,
-// which is also the Open Graph and Twitter title.
+// SEO title and description for the lead page. The H1 stays post.title.
+// Open Graph and Twitter titles use the same SEO title so share cards match.
 const LEAD_SLUG = "eligible-but-not-referred-federal-jobs";
-const LEAD_TITLE = "Eligible but Not Referred on USAJOBS? What It Means + Fixes";
+const LEAD_TITLE = "Application Package Status: Not Referred — What It Means";
 const LEAD_DESCRIPTION =
-  "Eligible but not referred on USAJOBS: what the status means, common reasons it happens, and how to strengthen your federal resume. Independent guide.";
+  "Application Package Status: Not Referred (Eligible, Not Referred) means you may meet the minimums but were not sent on. Strengthen your federal resume.";
 
 export const revalidate = 60;
 
@@ -35,8 +35,9 @@ export async function generateMetadata({ params }) {
     // 30-60 characters: the stored SEO title when it fits, otherwise the post
     // title, otherwise shortened (and logged) rather than cut silently.
     title: isLead ? LEAD_TITLE : fitTitle(post.meta_title, post.title),
-    // Share cards use the post's own title, not the (often longer) SEO title.
-    ogTitle: post.title,
+    // Share cards use the post's own title, except the lead page, which uses
+    // the same SEO title as the <title> tag.
+    ogTitle: isLead ? LEAD_TITLE : post.title,
     // 110-160 characters: the stored description when it fits, otherwise built
     // from the article's opening paragraph.
     description: isLead ? LEAD_DESCRIPTION : fitDescription(post.meta_description, post.content),
