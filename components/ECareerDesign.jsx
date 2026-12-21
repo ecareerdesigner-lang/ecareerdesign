@@ -14,6 +14,8 @@ import { FOOTER_DISCLAIMER } from "../lib/independence";
 import ExtensionConnect from "./ExtensionConnect";
 import { hasPremium } from "../lib/premium";
 import { trackEvent } from "../lib/analytics";
+import { persistAcquisition } from "../lib/persistAcquisition";
+import { acquisitionFromFirstTouch } from "../lib/firstTouch";
 import {
   Search, FileText, Check, RefreshCw, Copy, Download,
   ChevronRight, ChevronLeft, Sparkles, AlertCircle, Save, Plus, Trash2,
@@ -1844,8 +1846,16 @@ useEffect(() => {
           .eq("id", user.id)
           .maybeSingle();
         if (!profile) {
-          await supabase.from("profiles").insert({ id: user.id, is_premium: false });
+          const acquisition = acquisitionFromFirstTouch() || {};
+          await supabase.from("profiles").insert({
+            id: user.id,
+            is_premium: false,
+            acquisition_source: acquisition.acquisition_source,
+            acquisition_campaign: acquisition.acquisition_campaign,
+            acquisition_landing_page: acquisition.acquisition_landing_page,
+          });
         }
+        persistAcquisition(supabase);
         setIsPremium(hasPremium(profile));
       }
       setAuthChecked(true);
@@ -1910,7 +1920,15 @@ async function handleAuthSubmit() {
         const { data, error } = await supabase.auth.signUp({ email: authEmail, password: authPassword });
         if (error) throw error;
         if (data.user) {
-          await supabase.from("profiles").insert({ id: data.user.id, is_premium: false });
+          const acquisition = acquisitionFromFirstTouch() || {};
+          await supabase.from("profiles").insert({
+            id: data.user.id,
+            is_premium: false,
+            acquisition_source: acquisition.acquisition_source,
+            acquisition_campaign: acquisition.acquisition_campaign,
+            acquisition_landing_page: acquisition.acquisition_landing_page,
+          });
+          persistAcquisition(supabase);
           trackEvent("sign_up", { method: "email" });
         }
         setCurrentUser(data.user);

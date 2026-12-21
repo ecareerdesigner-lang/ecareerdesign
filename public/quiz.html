@@ -130,6 +130,42 @@ body{font-family:var(--sans);color:var(--navy);min-height:100vh;display:flex;fle
 <script>
 (function(){
   var SITE = "https://www.ecareerdesign.net";
+  try {
+    var FT_KEY = "ecd_first_touch_v1";
+    var FT_COOKIE = "ecd_ft";
+    var FT_TTL = 30 * 24 * 60 * 60 * 1000;
+    var FT_INTERNAL = { homepage:1, resume_score:1, dashboard:1, ats_checker:1, deep_link:1, quiz:1 };
+    var ftNow = Date.now();
+    var ftExisting = null;
+    try { ftExisting = JSON.parse(localStorage.getItem(FT_KEY) || "null"); } catch (e) {}
+    if (!ftExisting || !(Number(ftExisting.expires_at) > ftNow)) {
+      var ftParts = document.cookie ? document.cookie.split("; ") : [];
+      for (var ftI = 0; ftI < ftParts.length; ftI++) {
+        var ftEq = ftParts[ftI].indexOf("=");
+        if (ftEq !== -1 && ftParts[ftI].slice(0, ftEq) === FT_COOKIE) {
+          try { ftExisting = JSON.parse(decodeURIComponent(ftParts[ftI].slice(ftEq + 1))); } catch (e) {}
+        }
+      }
+    }
+    if (!ftExisting || !(Number(ftExisting.expires_at) > ftNow)) {
+      var ftParams = new URLSearchParams(location.search);
+      var ftSource = String(ftParams.get("utm_source") || "").trim().slice(0, 200);
+      var ftExternal = !!ftSource && !FT_INTERNAL[ftSource.toLowerCase()];
+      var ftRecord = {
+        utm_source: ftExternal ? ftSource : "",
+        utm_medium: ftExternal ? String(ftParams.get("utm_medium") || "").trim().slice(0, 200) : "",
+        utm_campaign: ftExternal ? String(ftParams.get("utm_campaign") || "").trim().slice(0, 200) : "",
+        utm_content: ftExternal ? String(ftParams.get("utm_content") || "").trim().slice(0, 200) : "",
+        landing_page: String(location.pathname || "/").slice(0, 200),
+        referrer: String(document.referrer || "").slice(0, 200),
+        captured_at: ftNow,
+        expires_at: ftNow + FT_TTL
+      };
+      var ftRaw = JSON.stringify(ftRecord);
+      try { localStorage.setItem(FT_KEY, ftRaw); } catch (e) {}
+      document.cookie = FT_COOKIE + "=" + encodeURIComponent(ftRaw) + "; Path=/; Max-Age=" + Math.floor(FT_TTL / 1000) + "; SameSite=Lax";
+    }
+  } catch (e) {}
   var DEST = "/resume-job-match";
 
   var QUESTIONS = [
@@ -255,18 +291,33 @@ body{font-family:var(--sans);color:var(--navy);min-height:100vh;display:flex;fle
 
   function params(){
     var p = new URLSearchParams(location.search);
-    return { src: p.get("src") || p.get("utm_source") || "social",
-             camp: p.get("utm_campaign") || "quiz-funnel" };
+    return {
+      src: p.get("utm_source") || p.get("src") || "",
+      medium: p.get("utm_medium") || "",
+      camp: p.get("utm_campaign") || "",
+      content: p.get("utm_content") || ""
+    };
   }
 
   function link(path){
     var p = params();
-    return SITE + path +
-      "?utm_source=" + encodeURIComponent(p.src) +
-      "&utm_medium=quiz&utm_campaign=" + encodeURIComponent(p.camp) +
-      "&utm_content=" + encodeURIComponent(answers.pain || "x") +
-      "&target=" + encodeURIComponent(answers.target || "") +
+    var extra = "&target=" + encodeURIComponent(answers.target || "") +
       "&stage=" + encodeURIComponent(answers.stage || "");
+    // Keep an inbound campaign. Only tag the hop as quiz when the visit had
+    // no external utm_source, so finishing the quiz cannot replace LinkedIn
+    // or another real campaign with an internal label.
+    if (p.src) {
+      return SITE + path +
+        "?utm_source=" + encodeURIComponent(p.src) +
+        (p.medium ? "&utm_medium=" + encodeURIComponent(p.medium) : "") +
+        (p.camp ? "&utm_campaign=" + encodeURIComponent(p.camp) : "") +
+        (p.content ? "&utm_content=" + encodeURIComponent(p.content) : extra) +
+        (p.content ? extra : "");
+    }
+    return SITE + path +
+      "?utm_source=quiz&utm_medium=quiz&utm_campaign=quiz-funnel" +
+      "&utm_content=" + encodeURIComponent(answers.pain || "x") +
+      extra;
   }
 
   function finish(){

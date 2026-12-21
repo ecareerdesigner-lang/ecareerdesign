@@ -109,7 +109,7 @@ export default function ExtensionConnect() {
         <li>
           Install the extension{" "}
           {STORE_URL
-            ? <a href={STORE_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.blue, fontWeight: 600 }}>Add to Chrome</a>
+            ? <a href={STORE_URL} target="_blank" rel="noopener noreferrer" data-cws-location="dashboard_premium" style={{ color: C.blue, fontWeight: 600 }}>Add to Chrome</a>
             : <span style={{ color: C.soft }}>(Chrome Web Store listing coming soon)</span>}
         </li>
         <li>Click <b>Get a pairing code</b> below.</li>
